@@ -1,7 +1,6 @@
 import 'katex/dist/katex.min.css'
 import { useLayoutEffect, useRef } from 'react'
 import type { PosterProps } from '../types'
-import { CLUB_NAME } from './copy'
 import { withPlaceholders } from './fallback'
 import { pkLogos } from './logos'
 import { resolveScheme } from './schemes'
@@ -27,11 +26,8 @@ export function PosterPlakatNaukowy({ data, scheme, accent, lang = 'pl' }: Poste
   // Bez wpisanych kontaktów stopka pokazuje stronę koła, jak inne plakaty.
   const contact = storedContact && CONTACT_FIELDS.some((f) => storedContact[f]?.trim()) ? storedContact : { www: 'sknm.pk.edu.pl' }
   const pk = raw.pkLogo === 'wiim' || raw.pkLogo === 'kms' ? raw.pkLogo : 'pk'
-  // Nazwa koła w dwóch liniach: koło / uczelnia.
-  const splitAt = lang === 'pl' ? ' Politechniki ' : ' of the '
-  const cut = CLUB_NAME[lang].indexOf(splitAt)
-  const clubLine = cut < 0 ? CLUB_NAME[lang] : CLUB_NAME[lang].slice(0, cut)
-  const uniLine = cut < 0 ? '' : (lang === 'pl' ? 'Politechniki ' : '') + CLUB_NAME[lang].slice(cut + splitAt.length)
+  // Nazwa koła w jednej linii, bez podpisu uczelni pod spodem.
+  const clubLine = lang === 'pl' ? 'Studenckie Koło Naukowe Matematyków PK' : 'Student Science Club of Mathematics, Krakow UT'
   const cols = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -54,7 +50,6 @@ export function PosterPlakatNaukowy({ data, scheme, accent, lang = 'pl' }: Poste
         <Sygnet name={sygnet} width={80} />
         <div style={{ textAlign: 'center', lineHeight: 1.2 }}>
           <div style={{ fontWeight: 800, fontSize: 28, letterSpacing: '.01em', textWrap: 'balance' }}>{clubLine}</div>
-          {uniLine && <div style={{ marginTop: 6, fontWeight: 700, fontSize: 16, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--accent)' }}>{uniLine}</div>}
         </div>
         <div style={{ justifySelf: 'end' }}>
           {(raw.showPkLogo ?? true) && <img src={pkLogos[pk][logoVariant ?? 'dark']} alt="PK" style={{ width: 260, display: 'block' }} />}
