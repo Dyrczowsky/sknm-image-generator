@@ -520,7 +520,7 @@
           ]
         }
       ],
-      "storyShape": false,
+      "storyShape": true,
       "options": [
         "qrUrl",
         "showPkLogo",
