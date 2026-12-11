@@ -4,7 +4,7 @@ import { getDay, getMonthShort } from '../utils/formatDate'
 import { DEFAULT_BADGE, FREE_ENTRY } from './copy'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
-import { usePosterShape } from './shape'
+import { STORY_SAFE_BOTTOM, STORY_SAFE_TOP, usePosterShape } from './shape'
 import { fontMono, leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
 import { InfoLine } from './blocks/InfoLine'
@@ -18,11 +18,11 @@ export function PosterGosc({ data, scheme, accent, lang = 'pl' }: PosterProps) {
   const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, hidden, fx, titleScale } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('gosc', scheme, accent)
 
-  const { shape, height } = usePosterShape()
+  const { shape } = usePosterShape()
   // Poziom: zdjęcie obok tekstu zamiast nad nim - pas 1528×600 zostawiałby
   // na tekst za mało wysokości.
   const side = shape === 'landscape'
-  const photoH = Math.round((height * 600) / 1080)
+  const story = shape === 'story'
   const showDate = !hidden('event_date') || !hidden('event_time')
   const dateBox = showDate && (
     <div
@@ -45,15 +45,18 @@ export function PosterGosc({ data, scheme, accent, lang = 'pl' }: PosterProps) {
     <PosterFrame vars={cssVars} style={side ? { flexDirection: 'row' } : undefined}>
       <PhotoGallery
         photos={photos.photo}
-        label={<>zdjęcie prelegenta<br />{side ? '640 × 1080' : `1080 × ${photoH}`}</>}
-        style={side ? { width: 640, height: '100%', flex: '0 0 auto' } : { height: photoH }}
+        label={<>zdjęcie prelegenta<br />{side ? '640 × 1080' : 'szer. 1080'}</>}
+        // Zdjęcie bierze całą wysokość, której nie zajmuje pas z tekstem - pas
+        // ma wysokość treści, więc maleje po ukryciu pól, a w Story zdjęcie rośnie.
+        style={side ? { width: 640, height: '100%', flex: '0 0 auto' } : { flex: '1 1 0' }}
       >
-        <div style={{ position: 'absolute', top: 0, left: 0, width: 420, height: 420, background: 'var(--sygnet-bg, var(--accent))', clipPath: 'polygon(0 0,100% 0,0 100%)', display: 'flex', alignItems: 'flex-start', padding: '72px 0 0 72px', boxSizing: 'border-box' }}>
+        {/* W Story sygnet schodzi pod strefę Instagrama, więc trójkąt jest większy. */}
+        <div style={{ position: 'absolute', top: 0, left: 0, width: story ? 520 : 420, height: story ? 520 : 420, background: 'var(--sygnet-bg, var(--accent))', clipPath: 'polygon(0 0,100% 0,0 100%)', display: 'flex', alignItems: 'flex-start', padding: `${story ? STORY_SAFE_TOP + 22 : 72}px 0 0 72px`, boxSizing: 'border-box' }}>
           <Sygnet name={sygnet} />
         </div>
       </PhotoGallery>
 
-      <div style={{ flex: 1, padding: side ? 72 : '56px 72px 72px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
+      <div style={{ flex: side ? 1 : '0 0 auto', padding: side ? 72 : `56px 72px ${story ? STORY_SAFE_BOTTOM : 72}px`, gap: 40, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
         {dateBox}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 820 }}>

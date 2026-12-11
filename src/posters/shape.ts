@@ -21,6 +21,11 @@ export const SHAPE_SIZE: Record<PosterShape, { width: number; height: number }> 
   post: { width: 1080, height: 1350 },
 }
 
+// Story 1080×1920: górne 250 px i dolne 340 px zasłania interfejs Instagrama -
+// tam tylko zdjęcie i tło, bez tekstu, sygnetu, logo i kodu QR.
+export const STORY_SAFE_TOP = 250
+export const STORY_SAFE_BOTTOM = 340
+
 export function isBannerShape(shape: PosterShape): boolean {
   return shape === 'cover' || shape === 'event' || shape === 'carousel'
 }

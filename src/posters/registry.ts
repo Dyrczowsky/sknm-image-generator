@@ -70,7 +70,7 @@ export const posterRegistry: Record<string, RegistryEntry> = {
   konferencja: { name: 'Konferencja', Component: PosterKonferencja, Banner: BannerKonferencja, Form: FormKonferencja },
   rekrutacja: { name: 'Rekrutacja', Component: PosterRekrutacja, Banner: BannerRekrutacja, Form: FormRekrutacja },
   data: { name: 'Data', Component: PosterData, Banner: BannerData, Form: FormData },
-  gosc: { name: 'Gość', Component: PosterGosc, Banner: BannerGosc, bannerPhoto: true, Form: FormGosc },
+  gosc: { name: 'Gość', Component: PosterGosc, Banner: BannerGosc, bannerPhoto: true, storyShape: true, Form: FormGosc },
   gala: { name: 'Gala', Component: PosterGala, Banner: BannerGala, Form: FormGala },
   galaHarmonogram: { name: 'Gala – z harmonogramem', Component: PosterGala, Banner: BannerGalaHarmonogram, bannerOnly: { fallbackKey: 'gala' }, bannerAgenda: true, Form: FormGala },
   ogloszenie: { name: 'Ogłoszenie', Component: PosterOgloszenie, Banner: BannerOgloszenie, Form: FormOgloszenie },

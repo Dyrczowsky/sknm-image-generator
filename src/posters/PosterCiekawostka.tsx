@@ -3,7 +3,7 @@ import type { CiekawostkaLayout, PosterProps, SygnetName } from '../types'
 import { DEFAULT_BADGE, SITE_URL } from './copy'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
-import { usePosterShape } from './shape'
+import { STORY_SAFE_BOTTOM, STORY_SAFE_TOP, usePosterShape } from './shape'
 import { fontMono, leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
 import { PosterAutoFit } from './blocks/PosterAutoFit'
@@ -17,11 +17,6 @@ import { toPlain } from '../richText'
 
 // Ostrzeżenie w edytorze, gdy opis nie mieści się nawet po zmniejszeniu.
 const BODY_NOTICE = 'Opis nie mieści się — skróć tekst albo zmniejsz rozmiar tytułu lub tekstu.'
-
-// Story 1080×1920: górne 250 px i dolne 340 px zasłania interfejs Instagrama -
-// tam tylko zdjęcie i tło, bez tekstu, sygnetu, logo i kodu QR.
-const STORY_SAFE_TOP = 250
-const STORY_SAFE_BOTTOM = 340
 
 // Najmniejszy font opisu (px) przy dopasowaniu - próg czytelności, niezależny
 // od suwaka „Rozmiar tekstu”.
