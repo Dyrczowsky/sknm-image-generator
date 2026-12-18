@@ -67,13 +67,13 @@ export function PosterGosc({ data, scheme, accent, lang = 'pl' }: PosterProps) {
             fallback={PLACEHOLDERS.title}
             multiline
             label="Tytuł"
-            style={{ fontSize: 82 * titleScale, fontWeight: 800, lineHeight: leading(0.98, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+            style={{ fontSize: 68 * titleScale, fontWeight: 800, lineHeight: leading(0.98, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
           />
           <InfoLine
             parts={[{ field: { path: 'speaker', value: raw.speaker, fallback: PLACEHOLDERS.speaker, label: 'Prelegent / organizator' }, hidden: hidden('speaker') }]}
             secondLine={{ path: 'location', value: raw.location, fallback: PLACEHOLDERS.location, label: 'Lokalizacja' }}
             secondLineHidden={hidden('location')}
-            style={{ fontSize: 32, color: 'var(--muted-text)', lineHeight: 1.35 }}
+            style={{ fontSize: 28, color: 'var(--muted-text)', lineHeight: 1.35 }}
           />
         </div>
 
