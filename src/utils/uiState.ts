@@ -1,9 +1,8 @@
-export type EditorTab = 'template' | 'content' | 'look' | 'series'
+export type EditorTab = 'template' | 'content' | 'series'
 
 export const EDITOR_TABS: readonly { tab: EditorTab; label: string }[] = [
   { tab: 'template', label: 'Szablon' },
   { tab: 'content', label: 'Treść' },
-  { tab: 'look', label: 'Wygląd' },
   { tab: 'series', label: 'Seria' },
 ]
 

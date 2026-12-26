@@ -3,7 +3,7 @@ import type { FormProps } from '../types'
 import { setWideSubtitle } from '../editor/formState'
 import type { FieldSpec } from './fields'
 import { FormField } from './FormField'
-import { FormGroup, PANEL_STACK } from './FormGroup'
+import { FormGroup } from './FormGroup'
 import { PhotoGalleryField } from './PhotoGalleryField'
 import { QrField } from './QrField'
 
@@ -23,12 +23,12 @@ interface PosterFormProps extends FormProps {
 }
 
 // Treść layoutu (zakładka „Treść"): grupy „Teksty", własne grupy layoutu,
-// „Zdjęcia" (gdy layout je ma) i „Kod QR". Logotypy są
-// w zakładce „Wygląd" (`LookFields`). Formularz layoutu (FormWyklad, FormGosc,
-// ...) podaje tylko swoją listę pól.
+// „Zdjęcia" (gdy layout je ma) i „Kod QR". „Logotypy" pod spodem dokłada
+// `ContentPanel`. Formularz layoutu (FormWyklad, FormGosc, ...) podaje tylko
+// swoją listę pól.
 export function PosterForm({ value, onChange, fields, photoLabel, photoMax, wideSubtitle, qrInlineOnly = false, children }: PosterFormProps) {
   return (
-    <div className={PANEL_STACK}>
+    <>
       <FormGroup title="Teksty">
         {fields.map((field) => (
           <FormField key={field.name} field={field} value={value} onChange={onChange} />
@@ -54,6 +54,6 @@ export function PosterForm({ value, onChange, fields, photoLabel, photoMax, wide
       <FormGroup title="Kod QR">
         <QrField value={value} onChange={onChange} withPlacement={!qrInlineOnly} />
       </FormGroup>
-    </div>
+    </>
   )
 }

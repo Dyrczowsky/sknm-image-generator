@@ -38,19 +38,19 @@ describe('AuthControl', () => {
 
 describe('EditorTabs', () => {
   const tabs = (value: string) =>
-    render(h(EditorTabs, { value, onChange: noop, template: 'TREŚĆ_SZABLONU', content: h('input', { name: 'tytul' }), look: 'TREŚĆ_WYGLĄDU', series: 'TREŚĆ_SERII' }))
+    render(h(EditorTabs, { value, onChange: noop, template: 'TREŚĆ_SZABLONU', content: h('input', { name: 'tytul' }), series: 'TREŚĆ_SERII' }))
 
-  it('region „Edycja plakatu" z listą czterech zakładek', () => {
+  it('region „Edycja plakatu" z listą trzech zakładek', () => {
     const html = tabs('template')
     expect(html.startsWith('<section aria-label="Edycja plakatu"')).toBe(true)
-    expect(html.match(/role="tab"/g)).toHaveLength(4)
+    expect(html.match(/role="tab"/g)).toHaveLength(3)
     expect(html.match(/aria-selected="true"/g)).toHaveLength(1)
   })
 
   it('każda zakładka wskazuje swój panel, a panel swoją zakładkę', () => {
-    const html = tabs('look')
+    const html = tabs('content')
     const controls = [...html.matchAll(/role="tab" id="([^"]+)"[^>]*aria-controls="([^"]+)"/g)].map((m) => [m[1], m[2]])
-    expect(controls).toHaveLength(4)
+    expect(controls).toHaveLength(3)
     for (const [tabId, panelId] of controls) expect(html).toContain(`role="tabpanel" id="${panelId}" aria-labelledby="${tabId}"`)
   })
 
@@ -58,8 +58,8 @@ describe('EditorTabs', () => {
     const html = tabs('template')
     expect(html).toContain('TREŚĆ_SZABLONU')
     expect(html).toContain('<input name="tytul"/>')
-    expect(html).toContain('TREŚĆ_WYGLĄDU')
-    expect(html.match(/role="tabpanel"[^>]* hidden=""/g)).toHaveLength(3)
+    expect(html).toContain('TREŚĆ_SERII')
+    expect(html.match(/role="tabpanel"[^>]* hidden=""/g)).toHaveLength(2)
   })
 })
 

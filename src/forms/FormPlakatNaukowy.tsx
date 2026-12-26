@@ -11,7 +11,7 @@ import { BLOCKS_LIST, BLOCK_LABELS, BLOCK_TYPES, CALLOUT_LABELS, CONTACT_FIELDS,
 import type { BlockType, CalloutTone, ContactField } from '../posters/naukowy/blocks'
 import { useBlocksOverflow } from '../posters/naukowy/overflow'
 import type { ListItem } from '../types'
-import { FormGroup, PANEL_STACK } from './FormGroup'
+import { FormGroup } from './FormGroup'
 
 const CONTACT_LABELS: Record<ContactField, string> = {
   email: 'E-mail',
@@ -194,7 +194,7 @@ function FooterField({ value, onChange }: FormProps) {
 export function FormPlakatNaukowy(props: FormProps) {
   const overflow = useBlocksOverflow()
   return (
-    <div className={PANEL_STACK}>
+    <>
       {overflow && (
         <p role="alert" className="m-0 rounded-lg bg-danger-soft px-3 py-2 text-[0.8125rem] leading-snug text-danger">
           Treść nie mieści się w 3 kolumnach — skróć bloki.
@@ -202,6 +202,6 @@ export function FormPlakatNaukowy(props: FormProps) {
       )}
       <BlocksField {...props} />
       <FooterField {...props} />
-    </div>
+    </>
   )
 }

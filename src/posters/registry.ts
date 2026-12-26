@@ -57,7 +57,7 @@ import type { RegistryEntry } from '../types'
 // - `Form` - treść layoutu (zakładka „Treść"): lista pól na wspólnym `PosterForm`
 //   (patrz src/forms/), renderowana przez `ContentPanel` po wybraniu danego layoutu.
 //   To NIE cały formularz: logotypy są wspólne dla wszystkich
-//   layoutów i rysuje je zakładka „Wygląd" (`LookFields`), a w trybie „Baner"
+//   layoutów i dokłada je na dole `ContentPanel`, a w trybie „Baner"
 //   zamiast `Form` renderuje się wspólny `FormBanner`. Dane formularza
 //   (editor/useEditor.ts) są globalne i przeżywają zmianę layoutu - zmienia się
 //   tylko to, który komponent je edytuje.

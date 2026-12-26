@@ -6,7 +6,7 @@ import { addOwnItem, addSeriesPhotos, endSeries, keepTextItems, liftSeriesUpdate
 import { captionFieldFor } from '../editor/captionField'
 import { PHOTO_LAYOUT, colorsFor, lookOf, ownLayouts, peerTexts } from '../editor/seriesLook'
 import type { PosterExport } from '../editor/usePosterExport'
-import { ContentPanel, LookPanel } from '../forms/EditorPanels'
+import { ContentPanel } from '../forms/EditorPanels'
 import { formatSummary, shapeFor } from '../posters/formats'
 import { posterRegistry } from '../posters/registry'
 import { SHAPE_SIZE } from '../posters/shape'
@@ -65,7 +65,7 @@ interface EditorPageProps {
 }
 
 // Strona edytora: pasek projektu, a pod nim dwa panele - zakładki
-// (Szablon / Treść / Wygląd) i podgląd z ustawieniami eksportu. Od 900 px
+// (Szablon / Treść / Seria) i podgląd z ustawieniami eksportu. Od 900 px
 // wypełnia okno i przewija się wyłącznie treść zakładki; węziej widać jeden
 // panel naraz („Edycja | Podgląd"), a „Pobierz" siedzi w przyklejonym dolnym pasku.
 export function EditorPage({ editor, exporter, lang, posterRef, tab, onTabChange, onDownload, onDownloadOne, project }: EditorPageProps) {
@@ -196,7 +196,6 @@ export function EditorPage({ editor, exporter, lang, posterRef, tab, onTabChange
         </div>
       }
       content={<ContentPanel poster={poster} banner={banner} lang={lang} value={shown} onChange={updateShown} />}
-      look={<LookPanel poster={poster} banner={banner} value={shown} onChange={updateShown} />}
       series={
         <SeriesPanel
           value={form}

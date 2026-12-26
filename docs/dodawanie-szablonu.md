@@ -48,7 +48,7 @@ export function PosterPiknik({ data, scheme, accent, lang = 'pl' }: PosterProps)
           szablonach), treść lewego rogu w `lead`. Kod QR stoi tam, gdzie
           wybrał użytkownik (lewy margines / przy logo, w stopce / nad nią) -
           nigdy „w środku" za tekstem. `logoSlots` to logo PK (o ile włączone)
-          i grafiki wgrane w zakładce „Wygląd". */}
+          i grafiki wgrane w „Logotypach". */}
       <PosterFooter
         qrUrl={qrUrl} qrSide={qrSide} qrPlacement={qrPlacement} slots={logoSlots} variant={logoVariant}
         lead={<div>sknm.pk.edu.pl</div>}
@@ -94,12 +94,12 @@ Reguły:
 
 ## 2. Formularz (Treść) — `src/forms/FormPiknik.tsx`
 
-Edytor ma trzy zakładki: Szablon, Treść i Wygląd. `Form` z rejestru to
-**wyłącznie zakładka „Treść"**: lista pól podana wspólnemu szkieletowi
+Edytor ma trzy zakładki: Szablon, Treść i Seria. `Form` z rejestru to
+**grupy pól layoutu w zakładce „Treść"**: lista pól podana wspólnemu szkieletowi
 `PosterForm`, który sam dokłada grupy „Teksty", opcjonalnie „Zdjęcia" i „Kod QR".
-Zakładkę „Wygląd" (logo PK i logotypy stopki - `LookFields`)
-rysuje powłoka, taką samą dla każdego layoutu i dla banera
-(`forms/EditorPanels.tsx`), więc nowy layout niczego tam nie dopisuje.
+Grupę „Logotypy" (logo PK i logotypy stopki) dokłada na samym dole
+`ContentPanel` (`forms/EditorPanels.tsx`), taką samą dla każdego layoutu i dla
+banera, więc nowy layout niczego tam nie dopisuje.
 
 ```tsx
 import type { FormProps } from '../types'
@@ -160,7 +160,7 @@ data URL-e (tak jak `graphics` i `photos`), a w snapshocie jako nazwy plików
 — patrz „Grafiki" w [architektura.md](./architektura.md#grafiki).
 
 Stan formularza jest globalny — nie każdy layout musi używać wszystkich pól.
-Logotypy z „Wyglądu" dostaje jednak każdy layout, więc plakat powinien rysować
+Grupę „Logotypy" dostaje jednak każdy layout, więc plakat powinien rysować
 `logoSlots` w stopce (inaczej te kontrolki nic na nim nie zrobią).
 
 ## 3. Schemat kolorów — `src/posters/schemes.ts`
@@ -298,7 +298,7 @@ Podgląd z danymi przykładowymi (dev):
 oraz `.../poster/piknik/czern`.
 
 Potem uruchom `npm run dev`, wybierz „Piknik" w zakładce „Szablon", wypełnij
-„Treść", sprawdź „Wygląd" (logotypy) i zweryfikuj podgląd na
+„Treść" razem z logotypami i zweryfikuj podgląd na
 żywo oraz eksport PNG („Pobierz PNG" w pasku projektu).
 
 Szablon musi wyglądać dobrze w **trzech kształtach**. Otwórz

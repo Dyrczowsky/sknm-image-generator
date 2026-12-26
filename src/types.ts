@@ -181,7 +181,7 @@ export interface RegistryEntry {
   // Layout tylko dla banerów (np. „Warsztat – bez zdjęcia"): ukryty w trybie
   // „Social media i druk"; przełączenie na ten tryb wybiera `fallbackKey`.
   bannerOnly?: { fallbackKey: string }
-  // Treść layoutu (zakładka „Treść"). Logotypy to zakładka
-  // „Wygląd", wspólna dla wszystkich layoutów - nie należą do `Form`.
+  // Treść layoutu (zakładka „Treść"). Logotypy są wspólne dla
+  // wszystkich layoutów i dokłada je `ContentPanel` - nie należą do `Form`.
   Form: ComponentType<FormProps>
 }

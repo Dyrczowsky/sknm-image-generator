@@ -78,7 +78,7 @@ describe('formatCombo', () => {
 
 describe('SHORTCUTS', () => {
   it('rejestr ma zapis, eksport, cztery zakładki edytora i pomoc; pomoc nie działa w polach', () => {
-    expect(SHORTCUTS.map((s) => s.id)).toEqual(['save', 'export', 'tabTemplate', 'tabContent', 'tabLook', 'tabSeries', 'formatToolbar', 'help'])
+    expect(SHORTCUTS.map((s) => s.id)).toEqual(['save', 'export', 'tabTemplate', 'tabContent', 'tabSeries', 'formatToolbar', 'help'])
     expect(SHORTCUTS.find((s) => s.id === 'help')?.allowInInputs).toBe(false)
     expect(SHORTCUTS.find((s) => s.id === 'save')?.allowInInputs).toBe(true)
   })
@@ -90,9 +90,9 @@ describe('SHORTCUTS', () => {
     expect(matchesCombo(ev({ key: 'F10', altKey: true }), toolbar.combo, false)).toBe(true)
     expect(matchesCombo(ev({ key: 'F10' }), toolbar.combo, false)).toBe(false)
   })
-  it('zakładki edytora to Alt+1/2/3/4 w kolejności zakładek', () => {
+  it('zakładki edytora to Alt+1/2/3 w kolejności zakładek', () => {
     const tabs = SHORTCUTS.filter((s) => s.id.startsWith('tab'))
-    expect(tabs.map((s) => formatCombo(s.combo, false))).toEqual(['Alt+1', 'Alt+2', 'Alt+3', 'Alt+4'])
-    expect(tabs.map((s) => s.combo.code)).toEqual(['Digit1', 'Digit2', 'Digit3', 'Digit4'])
+    expect(tabs.map((s) => formatCombo(s.combo, false))).toEqual(['Alt+1', 'Alt+2', 'Alt+3'])
+    expect(tabs.map((s) => s.combo.code)).toEqual(['Digit1', 'Digit2', 'Digit3'])
   })
 })

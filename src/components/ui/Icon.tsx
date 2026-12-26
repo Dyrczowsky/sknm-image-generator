@@ -3,7 +3,7 @@ import {
   CircleAlert, CircleDot, CircleHelp, CirclePause, CloudAlert, CloudCheck, CloudOff, Copy, Download, Ellipsis,
   ExternalLink, Eye, EyeOff, FilePlus, FolderOpen, GripVertical, HardDrive, History, Image, Images, Info, Keyboard,
   Languages, LayoutTemplate, Library, Lightbulb, Link, LoaderCircle, LogIn, LogOut, Palette, Pencil, Plus, QrCode,
-  RefreshCw, RotateCcw, Save, Search, Share2, SlidersHorizontal, SquarePen, StickyNote, Trash2, TriangleAlert, Type,
+  RefreshCw, RotateCcw, Save, Search, Share2, SquarePen, StickyNote, Trash2, TriangleAlert, Type,
   Upload, User, X,
   Bookmark, CalendarDays, Columns2, FlipHorizontal2, Hash, Heading1, LayoutDashboard, LayoutGrid, List, Maximize, Play,
   Presentation, Quote, RectangleHorizontal, Redo2, Sparkles, Square, Undo2,
@@ -26,7 +26,6 @@ const ICONS = {
   // Zakładki edytora
   template: LayoutTemplate,
   content: Type,
-  look: SlidersHorizontal,
   palette: Palette,
   // Stan zapisu projektu
   save: Save,

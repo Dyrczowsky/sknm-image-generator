@@ -173,7 +173,6 @@ function App() {
     export: () => handleDownload(),
     tabTemplate: () => showTab('template'),
     tabContent: () => showTab('content'),
-    tabLook: () => showTab('look'),
     tabSeries: () => showTab('series'),
     help: () => setHelpOpen((open) => !open),
   })
@@ -187,7 +186,7 @@ function App() {
   }
 
   const openNotes = notes.items.filter((note) => !note.done).length
-  const enabledShortcuts: ShortcutId[] = ['save', 'export', 'tabTemplate', 'tabContent', 'tabLook', 'tabSeries', 'formatToolbar', 'help']
+  const enabledShortcuts: ShortcutId[] = ['save', 'export', 'tabTemplate', 'tabContent', 'tabSeries', 'formatToolbar', 'help']
   const openProject = workspace.project
 
   // Wpis historii otwiera się jako nowa, niezapisana praca - nigdy nie
