@@ -14,8 +14,8 @@ export type RenderStateResult =
 const MAX_TEXT = 2000
 const MAX_PHOTOS = 6
 const MAX_AGENDA = 20
-const MIN_SCALE = 0.7
-const MAX_SCALE = 1.3
+// Dawne suwaki rozmiaru: tekst dopasowuje się sam, a stare wywołania mają dalej działać.
+const IGNORED_OPTIONS = ['titleScale', 'textScale']
 const TOP_LEVEL_KEYS = ['template', 'shape', 'scheme', 'lang', 'fields', 'photos', 'lists', 'options']
 const AGENDA_KEYS = ['time', 'title', 'subtitle']
 const PK_LOGOS = ['pk', 'wiim', 'kms']
@@ -162,14 +162,10 @@ export function buildRenderState(input: unknown): RenderStateResult {
   if (input.options !== undefined) {
     if (!isRecord(input.options)) return fail('invalid_field', 'Pole „options" musi być obiektem.')
     for (const [name, value] of Object.entries(input.options)) {
+      if (IGNORED_OPTIONS.includes(name)) continue
       if (!template.options.includes(name)) return fail('invalid_field', `Opcja „${name}" nie działa w szablonie „${key}". Dozwolone: ${list(template.options)}.`)
       if (BOOLEAN_OPTIONS.includes(name)) {
         if (typeof value !== 'boolean') return fail('invalid_field', `Opcja „${name}" musi być wartością true/false.`)
-        Object.assign(options, { [name]: value })
-      } else if (name === 'titleScale' || name === 'textScale') {
-        if (typeof value !== 'number' || !(value >= MIN_SCALE && value <= MAX_SCALE)) {
-          return fail('invalid_field', `Opcja „${name}" musi być liczbą od ${MIN_SCALE} do ${MAX_SCALE}.`)
-        }
         Object.assign(options, { [name]: value })
       } else if (name === 'pkLogo') {
         if (typeof value !== 'string' || !PK_LOGOS.includes(value)) return fail('invalid_field', `Opcja „pkLogo" musi mieć jedną z wartości: ${list(PK_LOGOS)}.`)

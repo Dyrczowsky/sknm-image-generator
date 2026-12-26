@@ -3,7 +3,7 @@ import type { FormProps } from '../types'
 import { setWideSubtitle } from '../editor/formState'
 import type { FieldSpec } from './fields'
 import { FormField } from './FormField'
-import { FormGroup, PANEL_STACK } from './FormGroup'
+import { FormGroup } from './FormGroup'
 import { PhotoGalleryField } from './PhotoGalleryField'
 import { QrField } from './QrField'
 
@@ -11,6 +11,8 @@ interface PosterFormProps extends FormProps {
   fields: FieldSpec[]
   // Podpis galerii zdjęć. Brak = layout nie ma miejsca na zdjęcia.
   photoLabel?: string
+  // Najwięcej zdjęć w galerii (domyślnie 4).
+  photoMax?: number
   // Przełącznik „opis na całą szerokość” (layouty z wąską kolumną opisu).
   wideSubtitle?: boolean
   // Layout za ciasny na osobny wiersz z kodem QR nad stopką (Konferencja,
@@ -21,12 +23,12 @@ interface PosterFormProps extends FormProps {
 }
 
 // Treść layoutu (zakładka „Treść"): grupy „Teksty", własne grupy layoutu,
-// „Zdjęcia" (gdy layout je ma) i „Kod QR". Rozmiar tekstu i logotypy są
-// w zakładce „Wygląd" (`LookFields`). Formularz layoutu (FormWyklad, FormGosc,
-// ...) podaje tylko swoją listę pól.
-export function PosterForm({ value, onChange, fields, photoLabel, wideSubtitle, qrInlineOnly = false, children }: PosterFormProps) {
+// „Zdjęcia" (gdy layout je ma) i „Kod QR". „Logotypy" pod spodem dokłada
+// `ContentPanel`. Formularz layoutu (FormWyklad, FormGosc, ...) podaje tylko
+// swoją listę pól.
+export function PosterForm({ value, onChange, fields, photoLabel, photoMax, wideSubtitle, qrInlineOnly = false, children }: PosterFormProps) {
   return (
-    <div className={PANEL_STACK}>
+    <>
       <FormGroup title="Teksty">
         {fields.map((field) => (
           <FormField key={field.name} field={field} value={value} onChange={onChange} />
@@ -46,12 +48,12 @@ export function PosterForm({ value, onChange, fields, photoLabel, wideSubtitle, 
       {children}
       {photoLabel && (
         <FormGroup title="Zdjęcia">
-          <PhotoGalleryField fieldKey="photo" label={photoLabel} value={value} onChange={onChange} />
+          <PhotoGalleryField fieldKey="photo" label={photoLabel} max={photoMax} value={value} onChange={onChange} />
         </FormGroup>
       )}
       <FormGroup title="Kod QR">
         <QrField value={value} onChange={onChange} withPlacement={!qrInlineOnly} />
       </FormGroup>
-    </div>
+    </>
   )
 }

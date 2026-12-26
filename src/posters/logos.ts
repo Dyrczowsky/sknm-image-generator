@@ -19,7 +19,7 @@ export const sygnetByName: Record<SygnetName, string> = {
 
 // Logo Politechniki Krakowskiej w stopce - samo PK, PK z Wydziałem Informatyki
 // i Matematyki albo dodatkowo z Katedrą Matematyki Stosowanej (wybór
-// w „Wyglądzie"), w wariancie pod tło plakatu.
+// w „Treści"), w wariancie pod tło plakatu.
 import pkLight from '../assets/brand/pk/PK_POZIOM.svg'
 import pkDark from '../assets/brand/pk/PK_POZIOM_inwersyjne.svg'
 import wiimLight from '../assets/brand/pk/PK_WIiM_RGB.svg'

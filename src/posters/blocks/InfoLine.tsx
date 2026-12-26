@@ -21,7 +21,7 @@ type RawPart = string | null | undefined | false | InfoLinePart
 
 interface InfoLineProps {
   parts: ReadonlyArray<RawPart>
-  // Styl tylko na `parts` (np. suwak rozmiaru tekstu, gdy to pole niesie
+  // Styl tylko na `parts` (np. rozmiar tekstu, gdy to pole niesie
   // podtytuł - patrz PosterData, gdzie `subtitle` jedzie w `parts`, nie w
   // `secondLine`). Domyślnie dziedziczy ze `style` na kontenerze.
   partsStyle?: CSSProperties

@@ -52,8 +52,6 @@ export interface RenderInput {
     wideSubtitle?: boolean
     ciekawostkaLayout?: CiekawostkaLayout
     fillAgenda?: boolean
-    titleScale?: number
-    textScale?: number
   }
 }
 

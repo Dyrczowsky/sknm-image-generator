@@ -88,9 +88,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -179,9 +177,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -268,8 +264,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "fillAgenda"
       ]
     },
@@ -350,9 +344,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -428,8 +420,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "wideSubtitle"
       ]
     },
@@ -525,9 +515,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -593,8 +581,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "wideSubtitle"
       ]
     },
@@ -661,9 +647,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -739,9 +723,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -824,8 +806,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "ciekawostkaLayout"
       ]
     },
@@ -893,9 +873,57 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
+      ]
+    },
+    {
+      "key": "fotorelacja",
+      "name": "Fotorelacja",
+      "useFor": "Relacja po wydarzeniu: jedno duże zdjęcie w ramce, a pod nim pas z tytułem, datą i miejscem.",
+      "fields": [
+        {
+          "name": "title",
+          "label": "Tytuł",
+          "type": "textarea"
+        },
+        {
+          "name": "event_date",
+          "label": "Data",
+          "type": "date"
+        },
+        {
+          "name": "location",
+          "label": "Lokalizacja",
+          "type": "text"
+        }
+      ],
+      "photo": {
+        "label": "Zdjęcie z wydarzenia"
+      },
+      "lists": null,
+      "schemes": [
+        {
+          "name": "default",
+          "label": "Granat",
+          "accents": []
+        },
+        {
+          "name": "kremowy",
+          "label": "Kremowy",
+          "accents": []
+        },
+        {
+          "name": "czern",
+          "label": "Czerń",
+          "accents": []
+        }
+      ],
+      "storyShape": true,
+      "options": [
+        "qrUrl",
+        "showPkLogo",
+        "pkLogo",
+        "showSknmLogo"
       ]
     }
   ]

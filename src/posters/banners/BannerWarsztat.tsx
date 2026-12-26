@@ -4,10 +4,12 @@ import { withPlaceholders } from '../fallback'
 import { PosterText } from '../blocks/PosterText'
 import { resolveScheme } from '../schemes'
 import { useBannerLayout } from '../shape'
+import { PosterAutoFit } from '../blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from '../blocks/posterFit'
 import { PosterFrame } from '../blocks/PosterFrame'
 import { Sygnet } from '../blocks/Sygnet'
 import { PhotoGallery } from '../PhotoGallery'
-import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX } from './common'
+import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX, BANNER_TITLE_FLOOR } from './common'
 import { leading } from '../theme'
 
 // Zdjęcie: tyle wchodzi w bezpieczną kolumnę (reszta to prawy margines),
@@ -17,7 +19,7 @@ const SLANT = 170
 
 // WARSZTAT (baner) — skośne zdjęcie przy prawej krawędzi, nazwa koła po lewej.
 export function BannerWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, logoSlots, qrUrl, qrSide, photos, titleScale } = withPlaceholders(data)
+  const { raw, logoSlots, qrUrl, qrSide, photos } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('warsztat', scheme, accent)
   const { padX, padY } = useBannerLayout(data.bannerFbMargins !== false)
 
@@ -35,10 +37,10 @@ export function BannerWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProp
         <Sygnet name={sygnet} width={BANNER_SYGNET_W} />
 
         <TitleSpacer height={87} gap={16} />
-        <div style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 660 }}>
-          <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: 54 * titleScale, lineHeight: leading(0.98, titleScale), color: 'var(--title)', fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
+        <PosterAutoFit min={posterFitMin(BANNER_TITLE_FLOOR, 54)} style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 660 }}>
+          <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: posterFit(54), lineHeight: leading(0.98), color: 'var(--title)', fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
           <BannerEventLine data={data} lang={lang} />
-        </div>
+        </PosterAutoFit>
 
         {/* Pigułka i stopka w jednym rzędzie: logo leży na zdjęciu, więc slot
             dostaje tło `slot-bg`, jak w wersji kwadratowej. */}

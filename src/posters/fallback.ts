@@ -72,10 +72,6 @@ export function withPlaceholders(data: RawPosterData) {
     qrPlacement: data.qrPlacement === 'inline' ? ('inline' as const) : ('above' as const),
     photos: data.photos ?? {},
     lists: data.lists ?? {},
-    // Mnożnik rozmiaru tytułu/pozostałego tekstu z suwaków w formularzu;
-    // 1 = rozmiar domyślny.
-    titleScale: data.titleScale ?? 1,
-    textScale: data.textScale ?? 1,
     fillAgenda: data.fillAgenda ?? false,
     wideSubtitle: data.wideSubtitle ?? false,
     bannerShowEvent: data.bannerShowEvent ?? false,

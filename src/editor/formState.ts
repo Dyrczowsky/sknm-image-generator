@@ -34,9 +34,6 @@ export const EMPTY_FORM: FormValues = {
   ciekawostkaLayout: 'zdjecie',
   photos: {},
   lists: {},
-  titleScale: 1,
-  textScale: 1,
-  scaleLinked: true,
   fillAgenda: false,
   wideSubtitle: false,
   bannerShowEvent: false,
@@ -166,24 +163,3 @@ export const moveListItem = (fieldKey: string, from: number, to: number): FormUp
     return next
   })(form)
 }
-
-// Suwaki rozmiaru. Spięte: przesunięcie jednego ustawia OBA na ten sam
-// procent; zapięcie spinacza od razu równa tekst do tytułu, żeby nie zostawić
-// suwaków w rozjeździe.
-export const setTitleScale = (titleScale: number): FormUpdate => (form) => ({
-  ...form,
-  titleScale,
-  textScale: form.scaleLinked ? titleScale : form.textScale,
-})
-
-export const setTextScale = (textScale: number): FormUpdate => (form) => ({
-  ...form,
-  textScale,
-  titleScale: form.scaleLinked ? textScale : form.titleScale,
-})
-
-export const setScaleLinked = (scaleLinked: boolean): FormUpdate => (form) => ({
-  ...form,
-  scaleLinked,
-  textScale: scaleLinked ? form.titleScale : form.textScale,
-})

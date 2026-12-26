@@ -12,7 +12,7 @@ import { hasBannerEvent } from './eventLine'
 import type { LogoVariant, PosterLang, QrSide, RawPosterData } from '../../types'
 
 // Skala banera (wysokość układu 624 px): sygnet i kod QR są mniejsze niż na
-// plakacie 1080 px, logotypy zostają na LOGO_HEIGHT (to ich minimum).
+// plakacie 1080 px, logotypy zostają na LOGO_HEIGHT.
 export const BANNER_SYGNET_W = 88
 // Światło między literami nazwy koła - to samo co w tytułach plakatów.
 export const NAME_TRACKING = TITLE_TRACKING
@@ -89,9 +89,8 @@ export function BannerEventLine({ data, lang, style }: BannerEventLineProps) {
   // W edycji puste miejsce zostaje polem z podpowiedzią (patrz `hasBannerEvent`);
   // w eksporcie i miniaturach puste pole znika.
   if (editable || toPlain(location) !== '') parts.push(<PosterText path="location" value={location} fallback="Lokalizacja" as="span" inline label="Lokalizacja" />)
-  const textScale = data.textScale ?? 1
   return (
-    <div style={{ ...typography.body, fontSize: typography.body.fontSize * textScale, lineHeight: leading(typography.body.lineHeight, textScale), ...style }}>
+    <div style={{ ...typography.body, fontSize: typography.body.fontSize, lineHeight: leading(typography.body.lineHeight), ...style }}>
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && ' · '}
@@ -110,7 +109,9 @@ export function BannerEventLine({ data, lang, style }: BannerEventLineProps) {
 // `gap`: odstęp kolumny-rodzica - ujemny margines go znosi, więc skurczony
 // odstęp daje ten sam układ co przed zmianą.
 export function TitleSpacer({ height, gap = 0 }: { height: number; gap?: number }) {
-  return <div aria-hidden style={{ flex: `0 1 ${height}px`, marginBottom: -gap }} />
+  return <div aria-hidden style={{ flex: `0 1000 ${height}px`, marginBottom: -gap }} />
 }
 
-export const TITLE_BLOCK_FLEX = '1 0 auto'
+// Blok kurczy się dopiero po odstępie, a wtedy PosterAutoFit zmniejsza tekst.
+export const TITLE_BLOCK_FLEX = '1 1 auto'
+export const BANNER_TITLE_FLOOR = 26

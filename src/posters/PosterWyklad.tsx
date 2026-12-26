@@ -8,6 +8,8 @@ import { Badge } from './blocks/Badge'
 import { BigDateNumber } from './blocks/BigDateNumber'
 import { BrandingText } from './blocks/BrandingText'
 import { InfoLine } from './blocks/InfoLine'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
@@ -16,7 +18,7 @@ import { Wedges } from './blocks/Wedges'
 
 // WYKŁAD — typografia
 export function PosterWyklad({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, hidden, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, hidden, fx } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('wyklad', scheme, accent)
 
   return (
@@ -26,7 +28,7 @@ export function PosterWyklad({ data, scheme, accent, lang = 'pl' }: PosterProps)
         <BrandingText lines={BRANDING_SHORT[lang]} opacity={0.85} />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28, position: 'relative', zIndex: 1 }}>
+      <PosterAutoFit min={posterFitMin(44, 120)} style={{ flex: '0 1 auto', margin: '24px 0', display: 'flex', flexDirection: 'column', gap: 28, position: 'relative', zIndex: 1 }}>
         <Badge background="var(--badge-fill)" color="var(--badge-text)" style={{ fontSize: 24, ...fx('badge') }} field={{ path: 'badge', value: raw.badge, fallback: DEFAULT_BADGE.wyklad[lang], label: 'Etykieta' }} />
         <PosterText
           path="title"
@@ -34,20 +36,19 @@ export function PosterWyklad({ data, scheme, accent, lang = 'pl' }: PosterProps)
           fallback={PLACEHOLDERS.title}
           multiline
           label="Tytuł"
-          style={{ fontSize: 120 * titleScale, fontWeight: 800, lineHeight: leading(0.94, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+          style={{ fontSize: posterFit(120), fontWeight: 800, lineHeight: leading(0.94), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
         />
         <PosterText
           path="speaker"
           value={raw.speaker}
           fallback={PLACEHOLDERS.speaker}
           label="Prelegent / organizator"
-          style={{ fontSize: 36, fontWeight: 600, color: 'var(--speaker)', ...fx('speaker') }}
+          style={{ fontSize: posterFit(36, 26), fontWeight: 600, color: 'var(--speaker)', ...fx('speaker') }}
         />
-      </div>
+      </PosterAutoFit>
 
       <PosterFooter
         qrUrl={qrUrl} qrSide={qrSide} qrPlacement={qrPlacement} slots={logoSlots} variant={logoVariant}
-        matchLogo={false}
         style={{ position: 'relative', zIndex: 1 }}
         lead={
           <div style={{ display: 'flex', gap: 24, alignItems: 'last baseline' }}>
@@ -59,7 +60,7 @@ export function PosterWyklad({ data, scheme, accent, lang = 'pl' }: PosterProps)
               ]}
               secondLine={{ path: 'subtitle', value: raw.subtitle, multiline: true, label: 'Opis / podtytuł' }}
               secondLineHidden={hidden('subtitle')}
-              secondLineStyle={{ fontSize: typography.body.fontSize * textScale, lineHeight: leading(typography.body.lineHeight, textScale), whiteSpace: 'pre' }}
+              secondLineStyle={{ fontSize: typography.body.fontSize, lineHeight: leading(typography.body.lineHeight), whiteSpace: 'pre-line', display: 'inline-block', maxWidth: 560 }}
               style={{ whiteSpace: 'nowrap' }}
             />
           </div>

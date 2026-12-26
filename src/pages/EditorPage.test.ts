@@ -62,17 +62,17 @@ describe('EditorPage', () => {
     expect(primary.filter((cls) => cls.includes('max-[900px]:hidden'))).toHaveLength(1)
     const bottomBar = html.slice(html.lastIndexOf('sticky bottom-0'))
     expect(openingTag(html, '<div class="sticky bottom-0')).toContain('min-[900px]:hidden')
-    expect(bottomBar).toContain('Kwadrat · 1080×1080')
+    expect(bottomBar).toContain('Kwadrat · 2160×2160')
     expect(bottomBar).toMatch(/Pobierz/)
   })
 
-  it('zakładki Szablon / Treść / Wygląd: wszystkie panele w drzewie, nieaktywne z `hidden`', () => {
+  it('zakładki Szablon / Treść / Seria: wszystkie panele w drzewie, nieaktywne z `hidden`', () => {
     const html = page({ tab: 'content' })
     expect(openingTag(html, '<div role="tablist"')).toContain('aria-label="Sekcje edytora"')
     const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>.*?<span[^>]*>([^<]+)<\/span>/g)].map((m) => `${m[2]}:${m[1]}`)
-    expect(tabs).toEqual(['Szablon:false', 'Treść:true', 'Wygląd:false', 'Seria:false'])
+    expect(tabs).toEqual(['Szablon:false', 'Treść:true', 'Seria:false'])
     const panels = [...html.matchAll(/<div role="tabpanel"[^>]*>/g)].map((m) => / hidden=""/.test(m[0]))
-    expect(panels).toEqual([true, false, true, true])
+    expect(panels).toEqual([true, false, true])
     // Treść ukrytych zakładek nie jest odmontowana: szablony i formularz są w drzewie.
     expect(html).toContain('aria-label="Rodzaj grafiki"')
     expect(html).toContain('Kolorystyka')

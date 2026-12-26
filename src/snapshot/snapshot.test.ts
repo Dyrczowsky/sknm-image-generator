@@ -63,9 +63,6 @@ const FULL_FORM: FormValues = {
     agenda: [{ time: '10:00', label: 'Otwarcie' }, {}, { time: '11:30' }],
     sponsors: [{ name: 'ACME' }],
   },
-  titleScale: 1.25,
-  textScale: 0.8,
-  scaleLinked: false,
   fillAgenda: true,
   wideSubtitle: true,
   ciekawostkaLayout: 'archiwum',
@@ -376,11 +373,8 @@ describe('parseSnapshot: ustawienia eksportu', () => {
 describe('parseSnapshot: czyszczenie formularza', () => {
   const formOf = (form: Record<string, unknown>) => parsed({ ...DEFAULT_SNAPSHOT, form }).form
 
-  it('skale są przycinane do zakresu suwaka 70%-130%', () => {
-    expect(formOf({ titleScale: 5, textScale: 0.1 })).toMatchObject({ titleScale: 1.3, textScale: 0.7 })
-    expect(formOf({ titleScale: -2, textScale: 130 })).toMatchObject({ titleScale: 0.7, textScale: 1.3 })
-    expect(formOf({ titleScale: 0.7, textScale: 1.3 })).toMatchObject({ titleScale: 0.7, textScale: 1.3 })
-    expect(formOf({ titleScale: 1.15, textScale: 0.95 })).toMatchObject({ titleScale: 1.15, textScale: 0.95 })
+  it('stare zapisy z suwakami rozmiaru wczytują się bez nich', () => {
+    expect(formOf({ title: 'X', titleScale: 1.3, textScale: 0.7, scaleLinked: false })).toEqual({ ...EMPTY_SNAPSHOT_FORM, title: 'X' })
   })
 
   it('grafiki: najwyżej MAX_GRAPHICS, bez data URL-i, pustych tekstów i nie-tekstów', () => {
@@ -513,7 +507,7 @@ describe('isBlank', () => {
       color_scheme: 'czern~zloty',
       lang: 'en',
       export: FULL_EXPORT,
-      form: { ...EMPTY_SNAPSHOT_FORM, visibility: { title: false }, showPkLogo: false, titleScale: 1.3, textScale: 0.7, scaleLinked: false },
+      form: { ...EMPTY_SNAPSHOT_FORM, visibility: { title: false }, showPkLogo: false },
     }
     expect(isBlank(tuned)).toBe(true)
   })

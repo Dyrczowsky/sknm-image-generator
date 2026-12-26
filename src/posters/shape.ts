@@ -10,10 +10,10 @@ export const SHAPE_SIZE: Record<PosterShape, { width: number; height: number }> 
   landscape: { width: 1528, height: 1080 },
   // Banery mają wspólną wysokość układu (624), więc baner projektuje się
   // raz i jest płynny tylko na szerokość. `event` to okładka wydarzenia
-  // 1920×1005 - ten sam układ rasteryzowany ×1,61 (patrz formats.ts).
+  // 1920×1005 - ta sama proporcja, plik ×2 (patrz formats.ts).
   cover: { width: 1640, height: 624 },
   event: { width: 1192, height: 624 },
-  // Slajd Smart Slider 3 na sknm.pk.edu.pl (1600×500) - rasteryzacja ×0,8.
+  // Slajd Smart Slider 3 na sknm.pk.edu.pl (1600×500), plik ×2.
   carousel: { width: 1997, height: 624 },
   // Wysokie Story 1080×1920 - tylko dla layoutów z flagą `storyShape`.
   story: { width: 1080, height: 1920 },

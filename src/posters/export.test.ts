@@ -96,8 +96,26 @@ describe('downloadPoster (social)', () => {
     await downloadPoster(node, 'plakat', { formatKey: 'square', orientation: 'portrait', fileType: 'png', shape: 'square' })
     expect(toPng).toHaveBeenCalledOnce()
     await downloadPoster(node, 'plakat', { formatKey: 'story', orientation: 'portrait', fileType: 'png', shape: 'story' })
-    expect(toCanvas).toHaveBeenCalledWith(node, expect.objectContaining({ canvasWidth: 1080, canvasHeight: 1920 }))
+    expect(toCanvas).toHaveBeenCalledWith(node, expect.objectContaining({ canvasWidth: 2160, canvasHeight: 3840 }))
     expect(saved).toEqual(['plakat.png', 'plakat.png'])
+  })
+})
+
+describe('downloadPoster (rozmiar pliku)', () => {
+  const base = { orientation: 'portrait', fileType: 'png' } as const
+
+  it('kwadrat, post i Story: dwa razy więcej pikseli', async () => {
+    await downloadPoster(node, 'p', { ...base, formatKey: 'square', shape: 'square' })
+    expect(toPng).toHaveBeenCalledWith(node, expect.objectContaining({ width: 1080, height: 1080, pixelRatio: 2 }))
+    await downloadPoster(node, 'p', { ...base, formatKey: 'fbPost', shape: 'post' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 2160, canvasHeight: 2700 }))
+    await downloadPoster(node, 'p', { ...base, formatKey: 'story', shape: 'story' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 2160, canvasHeight: 3840 }))
+  })
+
+  it('baner zostaje w rozmiarze formatu', async () => {
+    await downloadPoster(node, 'p', { ...base, formatKey: 'fbCover', shape: 'cover' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 3280, canvasHeight: 1248 }))
   })
 })
 

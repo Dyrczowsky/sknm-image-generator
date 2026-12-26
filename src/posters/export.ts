@@ -161,16 +161,15 @@ async function renderFixed(node: HTMLElement, shape: PosterShape, size: Size): P
 async function renderSocial(node: HTMLElement, shape: PosterShape, size: Size): Promise<Blob> {
   if (shape === 'story') return canvasToPngBlob(await rasterise(node, 'story', size))
   const layout = { width: SHAPE_SIZE.square.width, height: Math.max(SHAPE_SIZE.square.height, node.offsetHeight) }
-  const posterDataUrl = await rendered(() => toPng(node, { ...layout, pixelRatio: 1 }))
+  const posterDataUrl = await rendered(() => toPng(node, { ...layout, pixelRatio: size.width / layout.width }))
   return (await fetch(await compositeOnCanvas(posterDataUrl, size))).blob()
 }
 
 // Ten sam kod co przycisk "Pobierz", ale zwraca PNG zamiast zapisywać plik
-// (używa go strona /render dla API).
+// (używa go strona /render dla API). Rozmiar układu, bez FILE_SCALE: magazyn
+// obrazów API przyjmuje pliki do 10 MB.
 export function renderSocialPng(node: HTMLElement, formatKey: 'square' | 'story', shape: PosterShape): Promise<Blob> {
-  const { width, height } = EXPORT_FORMATS[formatKey]
-  if (width === undefined || height === undefined) throw new Error(`format ${formatKey} nie ma rozmiaru w px`)
-  return renderSocial(node, shape, { width, height })
+  return renderSocial(node, shape, SHAPE_SIZE[formatKey])
 }
 
 // Papier: PNG albo PDF w rozmiarze strony, przez drabinkę dpi. Zwraca

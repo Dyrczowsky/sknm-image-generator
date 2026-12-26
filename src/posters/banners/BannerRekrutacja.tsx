@@ -5,9 +5,11 @@ import { PosterText } from '../blocks/PosterText'
 import { resolveScheme } from '../schemes'
 import { useBannerLayout } from '../shape'
 import { fontMono, leading } from '../theme'
+import { PosterAutoFit } from '../blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from '../blocks/posterFit'
 import { PosterFrame } from '../blocks/PosterFrame'
 import { Sygnet } from '../blocks/Sygnet'
-import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX } from './common'
+import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX, BANNER_TITLE_FLOOR } from './common'
 
 // Zygzak pasa: głębokość zęba i jego przybliżona szerokość - liczba zębów
 // wynika z szerokości ramki, żeby wzór był równie gęsty w obu banerach.
@@ -25,7 +27,7 @@ function zigzag(width: number): string {
 
 // REKRUTACJA (baner) — duża nazwa koła, pas z zygzakiem wzdłuż dołu.
 export function BannerRekrutacja({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, logoSlots, qrUrl, qrSide, titleScale } = withPlaceholders(data)
+  const { raw, logoSlots, qrUrl, qrSide } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('rekrutacja', scheme, accent)
   const { padX, padY, width } = useBannerLayout(data.bannerFbMargins !== false)
 
@@ -36,10 +38,10 @@ export function BannerRekrutacja({ data, scheme, accent, lang = 'pl' }: PosterPr
       </div>
 
       <TitleSpacer height={51} />
-      <div style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 14, position: 'relative' }}>
-        <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: 72 * titleScale, fontWeight: 800, lineHeight: leading(0.94, titleScale), letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
+      <PosterAutoFit min={posterFitMin(BANNER_TITLE_FLOOR, 72)} style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 14, position: 'relative' }}>
+        <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: posterFit(72), fontWeight: 800, lineHeight: leading(0.94), letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
         <BannerEventLine data={data} lang={lang} />
-      </div>
+      </PosterAutoFit>
 
       {/* Pas + stopka jako jedna bryła, jak w wersji kwadratowej - tylko niższa. */}
       <div

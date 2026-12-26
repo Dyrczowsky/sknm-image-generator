@@ -18,7 +18,7 @@ const logoAt = (markup: string) => markup.indexOf('alt="Logo"')
 
 const posters = Object.entries(posterRegistry).filter(([k, e]) => !e.bannerOnly && k !== 'plakatNaukowy')
 // Layouty za ciasne na wiersz nad stopką - kod zawsze w rzędzie stopki.
-const INLINE_ONLY = ['konferencja', 'rekrutacja']
+const INLINE_ONLY = ['konferencja', 'rekrutacja', 'fotorelacja']
 const roomy = posters.filter(([k]) => !INLINE_ONLY.includes(k))
 const banners = Object.entries(posterRegistry)
 
@@ -33,8 +33,8 @@ describe('kod QR w stopce plakatów', () => {
   })
 
   it.each(roomy)('%s: „nad stopką" - własny wiersz przy lewym/prawym marginesie', (_, { Component }) => {
-    expect(render(Component, 'left', 'above')).toContain('data-qr-row="left" style="display:flex;justify-content:flex-start;margin:0 0 0 -12px"')
-    expect(render(Component, 'right', 'above')).toContain('data-qr-row="right" style="display:flex;justify-content:flex-end;margin:0 -12px 0 0"')
+    expect(render(Component, 'left', 'above')).toContain('data-qr-row="left" style="display:flex;justify-content:flex-start;margin:0 0 0 -16px"')
+    expect(render(Component, 'right', 'above')).toContain('data-qr-row="right" style="display:flex;justify-content:flex-end;margin:0 -16px 0 0"')
   })
 
   it.each(posters)('%s: „w stopce, po lewej" - na lewym marginesie, przed treścią stopki', (key, { Component }) => {

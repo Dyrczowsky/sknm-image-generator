@@ -23,7 +23,7 @@ src/
 │   ├── AppShell           szkielet: górny pasek + edytor (stale w drzewie) + strona poboczna
 │   ├── TopBar             nazwa, nawigacja stron, pomoc, język plakatu, konto
 │   ├── PageFrame          rama strony pobocznej: tytuł, opis, akcje, treść
-│   ├── EditorTabs         zakładki Szablon / Treść / Wygląd (panele zawsze zamontowane)
+│   ├── EditorTabs         zakładki Szablon / Treść / Seria (panele zawsze zamontowane)
 │   ├── ProjectBar         pasek projektu: nazwa, status zapisu, „Zapisz", „Nowy projekt", „Pobierz"
 │   ├── PreviewPane        ExportBar nad sceną + podgląd dopasowany do sceny (useElementSize + fit.ts)
 │   ├── ExportBar          format, orientacja, typ pliku; DownloadButton („Pobierz") osobno
@@ -43,14 +43,12 @@ src/
 │   ├── ui/                prymitywy: Button, Field, Input, Tabs, Popover, Icon, ... (stylowanie.md)
 │   └── styles.ts          klasy Tailwinda powtarzane w kilku komponentach (m.in. OFFSCREEN)
 │
-├── forms/              zawartość zakładek Treść i Wygląd
-│   ├── EditorPanels       ContentPanel i LookPanel - jedyny styk powłoki edytora z formularzami
+├── forms/              zawartość zakładki Treść
+│   ├── EditorPanels       ContentPanel: formularz layoutu albo banera + logotypy; jedyny styk z powłoką edytora
 │   ├── PosterForm         szkielet Treści layoutu: teksty, własne grupy, zdjęcia, kod QR
 │   ├── fields.ts          FieldSpec + gotowe pola (FIELDS, badgeField)
 │   ├── FormWyklad...      po jednym pliku na layout: lista pól dla PosterForm
 │   ├── FormBanner         Treść zakładki „Baner" (wspólna dla layoutów): tekst banera, data i miejsce, zdjęcie, QR
-│   ├── LookFields         zakładka Wygląd (wspólna dla layoutów i banera): rozmiar tekstu + logotypy
-│   ├── TitleTextScaleFields, ScaleSlider   suwaki rozmiaru
 │   ├── LogosField         logo PK i grafiki stopki
 │   ├── QrField            link do kodu QR
 │   ├── PhotoGalleryField  galeria 0..N zdjęć, opakowuje ImageUpload
@@ -103,8 +101,8 @@ src/
    nie robi formularz ani `useEditor`: `useWorkspace` po każdej zmianie składa
    z całego stanu snapshot i oddaje go silnikowi zapisu.
 3. Wybrany szablon + rejestr → `poster` = `{ Component, Banner, Form }`.
-   - `Form` renderuje się w zakładce „Treść" (przez `ContentPanel`); zakładkę „Wygląd"
-     (rozmiar tekstu, logotypy) rysuje wspólny `LookFields`, nie `Form`.
+   - `Form` renderuje się w zakładce „Treść" (przez `ContentPanel`, który
+     na dole dokłada wspólne „Logotypy").
    - `Component` (w zakładce „Baner" - `Banner`) renderuje się w `PosterPreview` z tymi
      samymi danymi (`form`) i `scheme`.
    - Pasek kolorystyki: `schemesFor(poster_key)` z `schemes.ts` (kolejność = kolejność
@@ -224,8 +222,8 @@ Zwykły `hidden` jest tu bezpieczny, bo w panelach nie ma węzła plakatu.
    `primary` edytora, od 900 px zawsze widoczna w tym pasku.
 2. **Zakładki** (`EditorTabs`, lewy panel): **Szablon** (`TemplateSelector`:
    przełącznik rodzaju grafiki „Social media i druk" / „Baner" i kafelki
-   layoutów, `SchemeSelector`: kolorystyka i akcent), **Treść** (`ContentPanel`)
-   i **Wygląd** (`LookPanel` → `LookFields`: „Rozmiar tekstu" i „Logotypy").
+   layoutów, `SchemeSelector`: kolorystyka i akcent), **Treść** (`ContentPanel`,
+   na dole „Logotypy") i **Seria** (`SeriesPanel`).
    Wszystkie trzy panele są stale zamontowane; aktywną zakładkę pamięta `App`
    (`localStorage`, `sknm-editor-tab`, `utils/uiState.ts`; nieznana wartość =
    „Szablon"), a skróty Alt/⌥+1/2/3 przełączają ją z każdej strony (wracają też
@@ -234,10 +232,10 @@ Zwykły `hidden` jest tu bezpieczny, bo w panelach nie ma węzła plakatu.
    orientacja i typ pliku), pod nim scena z podglądem i ewentualnym komunikatem
    eksportu (`exporter.note`).
 
-`ContentPanel` i `LookPanel` (`forms/EditorPanels.tsx`) to cały styk powłoki z
+`ContentPanel` (`forms/EditorPanels.tsx`) to cały styk powłoki z
 formularzami: powłoka nie wie, co jest w środku. Treść to `poster.Form` layoutu
-(w trybie „Baner" - `FormBanner`), a Wygląd jest taki sam dla każdego layoutu i
-banera.
+(w trybie „Baner" - `FormBanner`), a pod nim „Logotypy", takie same dla każdego
+layoutu i banera.
 
 **Podgląd dopasowany do sceny.** `PreviewPane` mierzy scenę
 (`useElementSize`, `ResizeObserver`) i liczy szerokość podglądu `fitWidth(scena,
@@ -382,7 +380,7 @@ samodzielnym plikiem z tym samym modelem i tabelą przejść.
 `src/snapshot/snapshot.ts` definiuje `EditorSnapshot` (`v`, `poster_key`,
 `color_scheme`, `lang`, `export`, `form`) - wersjonowany JSON, który opisuje
 wszystko, co wpływa na wygląd plakatu i jego eksport: pola tekstowe,
-widoczność, suwaki, grafiki stopki, zdjęcia z kadrem, listy, kod QR, szablon,
+widoczność, grafiki stopki, zdjęcia z kadrem, listy, kod QR, szablon,
 kolorystykę, język oraz ustawienia eksportu (medium, format, orientacja, typ
 pliku). Ten sam kształt trzymają lokalna kopia robocza, projekty w chmurze
 (`sknm_projects.snapshot`) i wpisy historii (`sknm_poster_history.snapshot`).
@@ -573,7 +571,7 @@ opis, czy działa w polach tekstowych):
 |---|---|---|
 | Ctrl/⌘+S | Zapisz projekt | tak |
 | Ctrl/⌘+Enter | Pobierz plakat | tak |
-| Alt/⌥+1 / 2 / 3 | Zakładka „Szablon" / „Treść" / „Wygląd" | tak |
+| Alt/⌥+1 / 2 / 3 | Zakładka „Szablon" / „Treść" / „Seria" | tak |
 | `?` | Pokaż skróty klawiszowe | nie |
 
 Skróty zakładek porównują fizyczny klawisz (`code`), bo ⌥1 na Macu wpisuje „¡".
@@ -636,7 +634,7 @@ Plakat renderuje się w jednym z pięciu kształtów (`src/posters/shape.ts`):
 | `portrait` | 1080 × 1528 | A4/A3/A2 w pionie |
 | `landscape` | 1528 × 1080 | A4/A3/A2 w poziomie |
 | `cover` | 1640 × 624 | baner: okładka strony na Facebooku |
-| `event` | 1192 × 624 | baner: okładka wydarzenia na Facebooku (eksport 1920 × 1005) |
+| `event` | 1192 × 624 | baner: okładka wydarzenia na Facebooku (eksport 3840 × 2010) |
 
 Kształt niesie kontekst Reacta (`PosterShapeContext`), ustawiany przez
 `PosterScaled`; `PosterFrame` i szablony czytają go przez `usePosterShape()`.
@@ -645,9 +643,10 @@ układu — tylko rozdzielczość eksportu (`src/posters/formats.ts`).
 
 Eksport (`src/posters/export.ts`):
 
-- **Kwadrat / Story** — PNG z układu 1080×1080, jak dotychczas.
+- **Kwadrat / Story** — PNG z układu 1080 px, w dwa razy większej liczbie pikseli
+  (`FILE_SCALE`), np. kwadrat 2160×2160.
 - **Banery (Facebook)** — PNG: układ banera rasteryzowany wprost do rozmiaru
-  formatu (1640×624 albo 1920×1005).
+  formatu (3280×1248, 3840×2010 albo 3200×1000, też `FILE_SCALE`).
 - **A4 / A3 / A2** — rasteryzacja do rozmiaru papieru w px przy 300 dpi;
   gdy przeglądarka nie udźwignie canvasu, drabinka schodzi na 200 i 150 dpi
   (`dpiLadder.ts`), a kreator pokazuje, która rozdzielczość się udała.
@@ -680,10 +679,10 @@ Baner to wizytówka koła, nie plakat wydarzenia: niesie **stałą treść** z
 `posters/copy.ts` (`CLUB_NAME[lang]` - pełna nazwa koła „Studenckie Koło Naukowe
 Matematyków Politechniki Krakowskiej", zawsze w całości, bez haseł i opisów) i nie czyta
 tytułu, prelegenta ani daty z formularza. Z danych formularza bierze tylko
-logotypy, kod QR, zdjęcia i suwaki rozmiaru. Dlatego w trybie „Baner" zakładka
+logotypy, kod QR i zdjęcia. Dlatego w trybie „Baner" zakładka
 „Treść" pokazuje wspólny `forms/FormBanner.tsx` (zdjęcie - gdy wpis rejestru ma
 `bannerPhoto` - i kod QR) zamiast formularza layoutu; dane wydarzenia zostają w
-stanie i wracają po przejściu na „Social media i druk". Zakładka „Wygląd" jest
+stanie i wracają po przejściu na „Social media i druk". Grupa „Logotypy" jest
 ta sama co przy plakacie.
 
 Oba kształty banera mają wspólną wysokość układu (624 px) - baner projektuje

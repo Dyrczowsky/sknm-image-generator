@@ -45,7 +45,9 @@ function EvenHeight({ peers, Field, ...props }: PosterTextProps & { peers: reado
   const { as = 'div', inline, multiline } = props
   const style = textStyle(props)
   const whiteSpace = style?.whiteSpace ?? (multiline && !inline ? 'pre-line' : undefined)
-  const outer: CSSProperties = { ...style, whiteSpace, display: style?.display ?? (inline ? 'inline-grid' : 'grid') }
+  // Bez siatki kopie ułożyłyby się jedna pod drugą.
+  const display = style?.display === 'inline-block' ? 'inline-grid' : style?.display
+  const outer: CSSProperties = { ...style, whiteSpace, display: display ?? (inline ? 'inline-grid' : 'grid') }
   return createElement(
     as,
     { style: outer },

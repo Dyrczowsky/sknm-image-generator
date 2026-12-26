@@ -47,12 +47,6 @@ export interface FormValues extends Record<FormTextField, string> {
   qrPlacement: QrPlacement
   photos: Record<string, PhotoValue[]>
   lists: Record<string, ListItem[]>
-  // Mnożnik rozmiaru tytułu/pozostałego tekstu (suwaki w zakładce „Wygląd") - 1 =
-  // domyślny rozmiar szablonu. `scaleLinked` - czy suwaki są spięte
-  // (przesunięcie jednego ustawia oba na ten sam procent).
-  titleScale: number
-  textScale: number
-  scaleLinked: boolean
   // Konferencja: punkty programu rozkładają się równomiernie na całą wysokość
   // obszaru listy (zamiast stałych odstępów).
   fillAgenda: boolean
@@ -187,7 +181,7 @@ export interface RegistryEntry {
   // Layout tylko dla banerów (np. „Warsztat – bez zdjęcia"): ukryty w trybie
   // „Social media i druk"; przełączenie na ten tryb wybiera `fallbackKey`.
   bannerOnly?: { fallbackKey: string }
-  // Treść layoutu (zakładka „Treść"). Rozmiar tekstu i logotypy to zakładka
-  // „Wygląd", wspólna dla wszystkich layoutów - nie należą do `Form`.
+  // Treść layoutu (zakładka „Treść"). Logotypy są wspólne dla
+  // wszystkich layoutów i dokłada je `ContentPanel` - nie należą do `Form`.
   Form: ComponentType<FormProps>
 }

@@ -5,7 +5,7 @@ import { FIELDS } from './fields'
 import type { FieldSpec } from './fields'
 import { FormField } from './FormField'
 import { AgendaField } from './FormKonferencja'
-import { FormGroup, PANEL_STACK } from './FormGroup'
+import { FormGroup } from './FormGroup'
 import { PhotoGalleryField } from './PhotoGalleryField'
 import { QrField } from './QrField'
 
@@ -23,12 +23,12 @@ const EVENT_FIELDS = [FIELDS.date, FIELDS.time, FIELDS.location]
 // Treść banera (zakładka „Treść" w trybie „Baner"), wspólna dla wszystkich
 // layoutów: duży tekst banera (pusty = nazwa koła) i opcjonalna linia z datą,
 // godziną i miejscem - te wartości są wspólne z plakatem, ale oko plakatu
-// nie działa na baner, więc tu go nie ma. Dalej zdjęcie i kod QR; rozmiar
-// tekstu i logotypy są w zakładce „Wygląd".
+// nie działa na baner, więc tu go nie ma. Dalej zdjęcie i kod QR;
+// „Logotypy" pod spodem dokłada `ContentPanel`.
 export function FormBanner({ value, onChange, photo, agenda, lang = 'pl' }: FormBannerProps) {
   const titleField: FieldSpec = { name: 'bannerTitle', label: 'Tekst banera', type: 'textarea', rows: 2, placeholder: CLUB_NAME[lang] }
   return (
-    <div className={PANEL_STACK}>
+    <>
       <FormGroup title="Tekst">
         <FormField field={titleField} value={value} onChange={onChange} visibilityToggle={false} />
         <label className="flex items-center gap-2 text-sm">
@@ -61,6 +61,6 @@ export function FormBanner({ value, onChange, photo, agenda, lang = 'pl' }: Form
       <FormGroup title="Kod QR">
         <QrField value={value} onChange={onChange} />
       </FormGroup>
-    </div>
+    </>
   )
 }

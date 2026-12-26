@@ -9,6 +9,8 @@ import { fontMono, leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
 import { BigDateNumber } from './blocks/BigDateNumber'
 import { BrandingText } from './blocks/BrandingText'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
@@ -20,7 +22,7 @@ import { Wedges } from './blocks/Wedges'
 // i podpis niosą kolor akcentu; data w stopce jest opcjonalna (checkbox
 // widoczności) — do dłuższych komunikatów, regulaminów, relacji.
 export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, logoSlots, qrUrl, qrSide, qrPlacement, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, logoSlots, qrUrl, qrSide, qrPlacement, fx } = withPlaceholders(data)
   const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('komunikat', scheme, accent)
   const { kx } = usePosterShape()
@@ -32,7 +34,7 @@ export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterPro
         <BrandingText lines={BRANDING_SHORT[lang]} opacity={0.85} />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 26, maxWidth: 860 * kx, position: 'relative', zIndex: 1 }}>
+      <PosterAutoFit min={posterFitMin(32, 68)} style={{ flex: '0 1 auto', margin: '24px 0', display: 'flex', flexDirection: 'column', gap: 26, maxWidth: 860 * kx, position: 'relative', zIndex: 1 }}>
         <Badge background="var(--accent)" color="var(--badge-text)" style={{ fontSize: 24, ...fx('badge') }}
           field={{ path: 'badge', value: raw.badge, fallback: DEFAULT_BADGE.komunikat[lang], label: 'Etykieta' }}
         />
@@ -42,7 +44,7 @@ export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterPro
           fallback={PLACEHOLDERS.title}
           multiline
           label="Nagłówek"
-          style={{ fontSize: 68 * titleScale, fontWeight: 800, lineHeight: leading(1.05, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+          style={{ fontSize: posterFit(68), fontWeight: 800, lineHeight: leading(1.05), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
         />
         <PosterText
           path="body"
@@ -50,18 +52,17 @@ export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterPro
           fallback={PLACEHOLDERS.body}
           multiline
           label="Treść komunikatu"
-          style={{ fontSize: 32 * textScale, fontWeight: 500, lineHeight: leading(1.5, textScale), color: 'var(--muted-text)', whiteSpace: 'pre-wrap', ...fx('body') }}
+          style={{ fontSize: posterFit(32, 20), fontWeight: 500, lineHeight: leading(1.5), color: 'var(--muted-text)', whiteSpace: 'pre-wrap', ...fx('body') }}
         />
         {(subtitle.shown || subtitle.reserved) && (
-          <div style={{ font: `700 ${22 * textScale}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...(subtitle.reserved ? { visibility: 'hidden' } : undefined), ...fx('subtitle') }}>
+          <div style={{ font: `700 ${22}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...(subtitle.reserved ? { visibility: 'hidden' } : undefined), ...fx('subtitle') }}>
             — <PosterText as="span" path="subtitle" value={raw.subtitle} transform="uppercase" inline label="Podpis / źródło" />
           </div>
         )}
-      </div>
+      </PosterAutoFit>
 
       <PosterFooter
         qrUrl={qrUrl} qrSide={qrSide} qrPlacement={qrPlacement} slots={logoSlots} variant={logoVariant}
-        matchLogo={false}
         style={{ position: 'relative', zIndex: 1 }}
         lead={
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-end' }}>

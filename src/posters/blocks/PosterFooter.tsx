@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { textInkHeight } from '../../utils/textInk'
-import { isPrintShape, usePosterShape } from '../shape'
+import { usePosterShape } from '../shape'
 import { useElementSize } from '../../utils/useElementSize'
 import { POSTER_QR, logoSizing } from '../theme'
 import type { QrSizing } from '../theme'
@@ -18,9 +18,6 @@ interface PosterFooterProps {
   qrPlacement: QrPlacement
   // Rozmiary kodu (plakat/baner), patrz `QrSizing`.
   qrSizing?: QrSizing
-  // Logo na wysokość treści stopki (domyślnie). `false` przy wielkiej dacie
-  // w stopce (Wykład, Komunikat) - logo zostaje na LOGO_HEIGHT.
-  matchLogo?: boolean
   // Czy stopka może się spiętrzyć (treść nad logotypami), gdy sponsorów jest
   // dużo. `false` w układach bez zapasu w pionie - logotypy maleją wtedy
   // do LOGO_SQUEEZE_HEIGHT.
@@ -48,17 +45,12 @@ interface PosterFooterProps {
 //   above  + left   własny wiersz nad stopką, przy lewym marginesie
 //   above  + right  własny wiersz nad stopką, nad logotypami
 //
-// Rozmiar: treść lewego rogu jest mierzona na żywo i wyznacza wysokość
-// stopki. Logotypy mają tę wysokość w granicach LOGO_HEIGHT-LOGO_MAX_HEIGHT
-// (bez `matchLogo` - LOGO_HEIGHT; w druku obie ×PRINT_LOGO_SCALE, patrz
-// logoSizing - ale gdy brak miejsca, maleją najwyżej do LOGO_HEIGHT), kod po lewej - w granicach `min`-`max`
-// z `qrSizing`, kod przy logotypach - wysokość logo. Tekst, kod i logo
-// tworzą jeden równy pas. Bez pomiaru (render statyczny, brak treści) -
-// wartości minimalne. Logotypy rosną tylko tak, żeby wszystkie zmieściły się
-// w jednym rzędzie (logoFit.ts) - dodatkowy sponsor zmniejsza je z powrotem
-// ku LOGO_HEIGHT, zamiast spychać do nowej linii.
+// Rozmiar: logotypy mają w każdym szablonie tę samą wysokość (logoSizing),
+// a maleją tylko wtedy, gdy rząd z dodatkowymi grafikami się nie mieści
+// (logoFit.ts). Kod przy logotypach ma wysokość logo, kod po lewej - zmierzoną
+// wysokość treści lewego rogu w granicach `min`-`max` z `qrSizing`.
 //
-// Gdy sponsorów jest tyle, że nawet w LOGO_HEIGHT nie mieszczą się obok
+// Gdy sponsorów jest tyle, że nawet w LOGO_MIN_HEIGHT nie mieszczą się obok
 // treści, stopka „piętrzy się": treść (z kodem QR - zawsze po lewej, żeby nie
 // zabierał miejsca logotypom) idzie wiersz wyżej, a logotypy dostają całą
 // szerokość, z logo PK dalej w prawym dolnym rogu. Decyzja liczy się
@@ -68,11 +60,11 @@ interface PosterFooterProps {
 // Wysunięcia o `LOGO_CLEAR` kładą moduły QR dokładnie na marginesie kadru,
 // tak jak grafiki w FooterLogos (slot ma symetryczny padding `LOGO_CLEAR`).
 export function PosterFooter({
-  qrUrl, qrSide, qrPlacement, qrSizing = POSTER_QR, matchLogo = true, stack = true, lead, slots, variant, slotStyle, gap = 24, rowStyle, logosStyle, style,
+  qrUrl, qrSide, qrPlacement, qrSizing = POSTER_QR, stack = true, lead, slots, variant, slotStyle, gap = 24, rowStyle, logosStyle, style,
 }: PosterFooterProps) {
   // W druku logotypy i ich pole ochronne są większe (patrz logoSizing).
   const { shape } = usePosterShape()
-  const L = logoSizing(isPrintShape(shape))
+  const L = logoSizing(shape)
   const hasQr = qrUrl.trim() !== ''
   const above = hasQr && qrPlacement === 'above'
   const qrInline = hasQr && !above
@@ -96,7 +88,6 @@ export function PosterFooter({
   const leadHeight = Math.round(ink ?? leadSize.height)
   const clamp = (min: number, max: number) => Math.min(max, Math.max(min, leadHeight))
   const [rowRef, rowBox] = useElementSize<HTMLDivElement>()
-  const [logosRef, logosBox] = useElementSize<HTMLDivElement>()
   // Proporcje grafik po wczytaniu, z adresem - zmiana grafiki na tej pozycji
   // unieważnia starą proporcję.
   const [ratios, setRatios] = useState<{ src: string; ratio: number }[]>([])
@@ -114,20 +105,24 @@ export function PosterFooter({
   const known = slots.map((_, i) => (ratios[i]?.src === srcKey(i) ? ratios[i].ratio : undefined))
   const leftQrSize = clamp(qrSizing.min, qrSizing.max)
 
-  // Czy logotypy w LOGO_HEIGHT mieszczą się obok treści (w układzie z wyboru
+  // Czy logotypy w `fitMin` mieszczą się obok treści (w układzie z wyboru
   // użytkownika)? Także w druku liczone od rozmiaru ekranowego (`fitMin`):
   // większe logo rośnie w wolne miejsce, ale nie piętrzy stopki częściej.
   const sideLeftQr = qrInline && qrSide === 'left'
   const leadWidth = (lead ? leadSize.width : 0) + (sideLeftQr ? leftQrSize + (lead ? gap : 0) : 0)
   const sideNeed = logoRowWidth(L.fitMin, known, qrInline && qrSide === 'right', L.clear)
-  const stacked = stack && (lead !== undefined || sideLeftQr) && rowBox.width > 0 && sideNeed !== null && sideNeed > rowBox.width - leadWidth - gap
+  const hasLead = lead !== undefined || sideLeftQr
+  // Miejsce obok treści liczone z rzędu, nie ze zmierzonej kolumny logotypów:
+  // jej szerokość może zależeć od wysokości logo i zatrzymać je na małej.
+  const beside = rowBox.width - (hasLead ? leadWidth + gap : 0)
+  const stacked = stack && hasLead && rowBox.width > 0 && sideNeed !== null && sideNeed > beside
 
   const inlineLeft = qrInline && (qrSide === 'left' || stacked)
   const inlineRight = qrInline && !inlineLeft
   const logoHeight = fitLogoHeight({
-    wanted: matchLogo ? clamp(L.height, L.max) : L.height,
+    wanted: L.height,
     min: stack ? L.fitMin : L.squeeze,
-    avail: logosBox.width + (stacked ? L.clear : 0),
+    avail: stacked ? rowBox.width + L.clear : beside,
     ratios: known,
     qrInRow: inlineRight,
     clear: L.clear,
@@ -168,7 +163,7 @@ export function PosterFooter({
           )}
         </div>
       )}
-      <div ref={logosRef} style={{ display: 'flex', flex: stacked ? '0 0 auto' : 1, minWidth: 0, ...logosStyle }}>
+      <div style={{ display: 'flex', flex: stacked ? '0 0 auto' : 1, minWidth: 0, ...logosStyle }}>
         <FooterLogos qrUrl={inlineRight ? qrUrl : ''} logoHeight={logoHeight} onRatio={onRatio} spread={stacked} slots={slots} variant={variant} slotStyle={slotStyle} clear={L.clear} />
       </div>
     </div>

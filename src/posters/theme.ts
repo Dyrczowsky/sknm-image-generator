@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import type { PosterShape } from '../types'
 
 // Wspólne tokeny wizualne wyciągnięte z projektów plakatów SKNM.
 export const colors = {
@@ -72,21 +73,16 @@ export const typography = {
   },
 }
 
-// O ile mnożnik interlinii rośnie na każde +100% rozmiaru tekstu.
-export const LEADING_GROWTH = 0.2
-
-// Najmniejsza interlinia tekstu z suwakiem rozmiaru. W Fieldwork 800 „k”/„ł”
+// Najmniejsza interlinia nagłówków. W Fieldwork 800 „k”/„ł”
 // sięgają 0,697 em nad linię bazową, a „y”/„j”/„g” 0,235 em pod nią - razem
 // 0,932 em, więc przy 0,94 ogonek „y” dotykał „k” w wierszu niżej. Przy 1,0
 // i 1,12 wiersze tytułu wciąż wyglądały na sklejone (zgłoszenie #43); 1,2
 // zostawia ok. 0,27 em odstępu (32 px przy tytule 120 px).
 export const MIN_LEADING = 1.2
 
-// Interlinia tekstu powiększonego suwakiem rozmiaru: co najmniej MIN_LEADING,
-// a powyżej 100% rośnie szybciej niż sam tekst (130% → +0,06), żeby duże
-// litery nie zlewały się w blok.
-export function leading(base: number, scale: number): number {
-  return Math.round((Math.max(MIN_LEADING, base) + LEADING_GROWTH * Math.max(0, scale - 1)) * 1000) / 1000
+// Interlinia nagłówków: nigdy ciaśniejsza niż MIN_LEADING.
+export function leading(base: number): number {
+  return Math.max(MIN_LEADING, base)
 }
 
 // Wymiary ramki nadaje PosterFrame z kształtu (patrz shape.ts).
@@ -97,24 +93,27 @@ export const posterBaseStyle: CSSProperties = {
   fontFamily: fontHeading,
 }
 
-// Wysokość grafiki logo w stopce (skala plakatu 1080px). Pole ochronne
-// wokół grafiki i odstęp między dwiema grafikami = ¼ tej wysokości -
-// wgrywane pliki są bez własnego pola ochronnego, bierze je na siebie
-// padding wrappera (LogoSlots).
-export const LOGO_HEIGHT = 48
+// Wysokość logotypów w układzie 1080 px, taka sama w każdym szablonie.
+// Uczelnia wymaga logo PK o wysokości co najmniej 64 px. Pole ochronne wokół
+// grafiki i odstęp między dwiema grafikami = ¼ tej wysokości - wgrywane pliki
+// są bez własnego pola ochronnego, bierze je na siebie padding (LogoSlots).
+export const LOGO_HEIGHT = 64
 export const LOGO_CLEAR = Math.round(LOGO_HEIGHT / 4)
 
-// Logo rośnie do wysokości treści stopki obok, najwyżej do tej wartości
-// (patrz PosterFooter); LOGO_HEIGHT to jego minimum. W druku ×PRINT_LOGO_SCALE.
-export const LOGO_MAX_HEIGHT = 72
-// Najmniejsza wysokość logo w stopce, która nie może się spiętrzyć (brak
-// miejsca w pionie) - zamiast spychać logotypy poza kadr, ściska je do tej wartości.
+// Rząd z dodatkowymi logotypami może zmaleć do tej wysokości, zanim stopka się
+// spiętrzy. Plik social ma dwa razy więcej pikseli niż układ, więc to dalej
+// ponad 64 px.
+export const LOGO_MIN_HEIGHT = 48
+// Najmniejsza wysokość w stopce, która nie może się spiętrzyć (brak miejsca
+// w pionie); w pliku social równo 64 px.
 export const LOGO_SQUEEZE_HEIGHT = 32
 
 // Druk (A4/A3/A2 - kształty `portrait`/`landscape`, których nie używa żaden
-// format social): logotypy ×1,5. Ten sam układ 1080 px daje na A3 logo
-// 48 px ≈ 13 mm - z napisem ok. 3 mm, nieczytelnym z kilku kroków; 72 px ≈ 20 mm.
+// format social): logotypy ×1,5, żeby napis był czytelny z kilku kroków.
 export const PRINT_LOGO_SCALE = 1.5
+// Karuzela na stronie zapisuje układ 2000 px jako 1600 px, więc logo w układzie
+// jest o tyle większe - w pliku ma tę samą wysokość co na innych banerach.
+export const CAROUSEL_LOGO_SCALE = 1.25
 
 // Rozmiary logotypów stopki w danym kształcie (wszystko w px układu).
 export interface LogoSizing {
@@ -122,14 +121,13 @@ export interface LogoSizing {
   // Najmniej, do ilu logo może zmaleć, żeby zmieścić rząd (w druku: rozmiar
   // ekranowy - lepiej mniejsze logo w rogu niż rząd zawinięty w dwa).
   fitMin: number
-  max: number
   squeeze: number
   clear: number
 }
 
-export function logoSizing(print: boolean): LogoSizing {
-  const k = print ? PRINT_LOGO_SCALE : 1
-  return { height: LOGO_HEIGHT * k, fitMin: LOGO_HEIGHT, max: LOGO_MAX_HEIGHT * k, squeeze: LOGO_SQUEEZE_HEIGHT * k, clear: Math.round(LOGO_CLEAR * k) }
+export function logoSizing(shape: PosterShape): LogoSizing {
+  const k = shape === 'portrait' || shape === 'landscape' ? PRINT_LOGO_SCALE : shape === 'carousel' ? CAROUSEL_LOGO_SCALE : 1
+  return { height: LOGO_HEIGHT * k, fitMin: LOGO_MIN_HEIGHT, squeeze: LOGO_SQUEEZE_HEIGHT * k, clear: Math.round(LOGO_CLEAR * k) }
 }
 
 // Ile grafik/logotypów mieści się w rzędzie stopki przy LOGO_HEIGHT.

@@ -6,12 +6,11 @@ import { posterFit, posterFitMin, wholeLinesHeight } from './posterFit'
 describe('PosterAutoFit', () => {
   it('posterFit mnoży rozmiar przez --fit', () => {
     expect(posterFit(30)).toBe('calc(30px * var(--fit, 1))')
+    expect(posterFit(30, 22)).toBe('max(22px, calc(30px * var(--fit, 1)))')
   })
 
-  it('posterFitMin: próg w px niezależny od suwaka', () => {
+  it('posterFitMin: mnożnik z progu w px', () => {
     expect(posterFitMin(22, 28)).toBeCloseTo(22 / 28)
-    // Suwak ×1,3: font 36,4 px nadal schodzi do 22 px, nie do 0,78 × 36,4.
-    expect(posterFitMin(22, 28 * 1.3) * 28 * 1.3).toBeCloseTo(22)
     // Font już mniejszy od progu - bez zmniejszania.
     expect(posterFitMin(22, 20)).toBe(1)
     expect(posterFitMin(22, 0)).toBe(1)

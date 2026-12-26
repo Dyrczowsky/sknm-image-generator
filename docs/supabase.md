@@ -161,7 +161,7 @@ Dwie rzeczy nie były dotąd zweryfikowane na prawdziwym Supabase:
   `useSession.ts` - stan sesji i akcje logowania; `useRemoteList.ts` - lista
   wczytywana z serwera dla zalogowanej osoby (ładowanie / błąd / ponowienie).
 - `src/history/` - `remoteHistory.ts` (zapytania) + `useHistory.ts`.
-  Wpis trzyma pełny stan plakatu w kolumnie `snapshot` (suwaki, format,
+  Wpis trzyma pełny stan plakatu w kolumnie `snapshot` (format,
   orientację, widoczność, zdjęcia i grafiki jako nazwy plików w Storage) oraz,
   obok, wąskie kolumny (`poster_key`, pola wydarzenia, kolorystyka) dla listy.
   Stare wpisy mają `snapshot` równy NULL i przywracają się tylko z wąskich

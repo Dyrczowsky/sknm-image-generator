@@ -89,8 +89,6 @@ const tools = [
             wideSubtitle: { type: 'boolean' },
             ciekawostkaLayout: { type: 'string', enum: ['zdjecie', 'panorama', 'archiwum'] },
             fillAgenda: { type: 'boolean' },
-            titleScale: { type: 'number', minimum: 0.7, maximum: 1.3 },
-            textScale: { type: 'number', minimum: 0.7, maximum: 1.3 },
           },
         },
       },

@@ -9,6 +9,8 @@ import { fontMono, leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
 import { BrandingText } from './blocks/BrandingText'
 import { InfoLine } from './blocks/InfoLine'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
@@ -19,7 +21,7 @@ const BAND_ZIGZAG =
 
 // REKRUTACJA — wzór z sygnetu
 export function PosterRekrutacja({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, hidden, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, hidden, fx } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('rekrutacja', scheme, accent)
   const { kx, shape } = usePosterShape()
 
@@ -30,14 +32,14 @@ export function PosterRekrutacja({ data, scheme, accent, lang = 'pl' }: PosterPr
         <BrandingText lines={BRANDING_FULL[lang]} />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 26, position: 'relative', maxWidth: 900 * kx }}>
+      <PosterAutoFit min={posterFitMin(48, 150)} style={{ flex: '0 1 auto', margin: '24px 0', display: 'flex', flexDirection: 'column', gap: 26, position: 'relative', maxWidth: 900 * kx }}>
         <PosterText
           path="title"
           value={raw.title}
           fallback={PLACEHOLDERS.title}
           multiline
           label="Tytuł"
-          style={{ fontSize: 150 * titleScale, fontWeight: 800, lineHeight: leading(0.88, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+          style={{ fontSize: posterFit(150), fontWeight: 800, lineHeight: leading(0.88), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
         />
         <PosterText
           path="subtitle"
@@ -45,9 +47,9 @@ export function PosterRekrutacja({ data, scheme, accent, lang = 'pl' }: PosterPr
           fallback={RECRUITMENT_PITCH[lang]}
           multiline
           label="Opis / podtytuł"
-          style={{ fontSize: 38 * textScale, fontWeight: 600, lineHeight: leading(1.3, textScale), color: 'var(--sub-color)', whiteSpace: 'pre-line', ...fx('subtitle') }}
+          style={{ fontSize: posterFit(38, 26), fontWeight: 600, lineHeight: leading(1.3), color: 'var(--sub-color)', whiteSpace: 'pre-line', ...fx('subtitle') }}
         />
-      </div>
+      </PosterAutoFit>
 
       {/* Pas + stopka jako jedna bryła: górna krawędź to zygzak (dekoracja),
           poniżej dolin lity granat, na którym siedzi tekst stopki. */}
