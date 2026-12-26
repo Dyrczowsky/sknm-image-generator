@@ -65,7 +65,8 @@ function App() {
   // Szablon grafiki z podglądu; plansza serii ma własny. Rodzaj grafiki nie ma
   // tu znaczenia: kształt Story istnieje tylko w „Social media".
   const shownKey = editor.template && lookOf(editor.form, editor.template.poster_key, editor.colors, DEFAULT_EXPORT_SETTINGS.medium, editor.activeSeriesId).posterKey
-  const exporter = usePosterExport(Boolean(shownKey && posterRegistry[shownKey]?.storyShape))
+  const shownLayout = shownKey ? posterRegistry[shownKey] : undefined
+  const exporter = usePosterExport(Boolean(shownLayout?.storyShape), shownLayout?.exportScale)
   const session = useSession()
   // Dane wspólne są dostępne dla każdego z sesją, także w trakcie ustawiania hasła.
   const signedIn = session.status === 'signedIn' || session.status === 'settingPassword'
@@ -156,8 +157,8 @@ function App() {
     const before = editor.activeSeriesId
     const show = (index: number) => {
       flushSync(() => editor.selectSeriesItem(items[index].id))
-      const tall = Boolean(posterRegistry[lookAt(items[index].id).posterKey]?.storyShape)
-      return { node: posterRef.current, shape: shapeFor(exporter.format, exporter.orientation, tall) }
+      const layout = posterRegistry[lookAt(items[index].id).posterKey]
+      return { node: posterRef.current, shape: shapeFor(exporter.format, exporter.orientation, Boolean(layout?.storyShape)), scale: layout?.exportScale }
     }
     void exporter.downloadSeries(items.length, show, downloadTitle(form, exporter.medium), record).finally(() => editor.selectSeriesItem(before))
   }

@@ -12,6 +12,7 @@ import { OGLOSZENIE_FIELDS } from '../forms/FormOgloszenie'
 import { KOMUNIKAT_FIELDS } from '../forms/FormKomunikat'
 import { CIEKAWOSTKA_FIELDS, CIEKAWOSTKA_PHOTO_LABEL } from '../forms/FormCiekawostka'
 import { ABSOLWENT_FIELDS, ABSOLWENT_PHOTO_LABEL } from '../forms/FormAbsolwent'
+import { FOTORELACJA_FIELDS, FOTORELACJA_PHOTO_LABEL } from '../forms/FormFotorelacja'
 import type { Catalog, CatalogField, CatalogTemplate } from './types'
 
 // Po dodaniu layoutu dopisz tu jego opis i uruchom `npx vitest run src/api -u`.
@@ -27,6 +28,7 @@ export const USE_FOR: Record<string, string> = {
   komunikat: 'Komunikat z nagłówkiem i akapitem treści (informacja dla członków, zmiana terminu, ważna wiadomość).',
   ciekawostka: 'Ciekawostka lub pytanie z historią w wysokim układzie Story, ze zdjęciem.',
   absolwent: 'Seria jubileuszowa: portret byłego członka koła, czym zajmuje się dziś i kilka zdań o nim.',
+  fotorelacja: 'Relacja po wydarzeniu: jedno duże zdjęcie w ramce, a pod nim pas z tytułem, datą i miejscem.',
 }
 
 export const FIELDS_BY_KEY: Record<string, FieldSpec[]> = {
@@ -41,6 +43,7 @@ export const FIELDS_BY_KEY: Record<string, FieldSpec[]> = {
   komunikat: KOMUNIKAT_FIELDS,
   ciekawostka: CIEKAWOSTKA_FIELDS,
   absolwent: ABSOLWENT_FIELDS,
+  fotorelacja: FOTORELACJA_FIELDS,
 }
 
 export const PHOTO_LABELS: Record<string, string> = {
@@ -49,6 +52,7 @@ export const PHOTO_LABELS: Record<string, string> = {
   gosc: GOSC_PHOTO_LABEL,
   ciekawostka: CIEKAWOSTKA_PHOTO_LABEL,
   absolwent: ABSOLWENT_PHOTO_LABEL,
+  fotorelacja: FOTORELACJA_PHOTO_LABEL,
 }
 
 const COMMON_OPTIONS = ['qrUrl', 'showPkLogo', 'pkLogo', 'showSknmLogo', 'titleScale', 'textScale']

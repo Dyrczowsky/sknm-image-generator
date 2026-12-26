@@ -39,6 +39,9 @@ export function ExportBar({ exporter, className, getNode }: ExportBarProps) {
           </option>
         ))}
       </Select>
+      {exporter.enlargedSize && (
+        <span className="text-xs text-muted">Plik: {exporter.enlargedSize.width}×{exporter.enlargedSize.height} px</span>
+      )}
       {exporter.isPrint && (
         <>
           <SegmentedToggle value={exporter.orientation} onChange={exporter.setOrientation} options={ORIENTATION_OPTIONS} ariaLabel="Orientacja" />

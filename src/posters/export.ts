@@ -1,7 +1,7 @@
 import { toCanvas, toPng } from 'html-to-image'
 import type { FileType, Orientation, PosterShape } from '../types'
 import { DPI_LADDER, withDpiLadder } from './dpiLadder'
-import { EXPORT_FORMATS, pageSizePt, pixelSize } from './formats'
+import { EXPORT_FORMATS, outputSize, pageSizePt, pixelSize } from './formats'
 import type { PaperSize } from './formats'
 import { buildPdf } from './pdf'
 import { rgbaToRgb } from './rgb'
@@ -18,6 +18,8 @@ export interface DownloadOptions {
   fileType: FileType
   // Kształt układu plakatu; `story` = wysoki układ rasteryzowany wprost do rozmiaru formatu.
   shape?: PosterShape
+  // `exportScale` layoutu; dotyczy tylko formatów social w pikselach.
+  scale?: number
 }
 
 // Piksel tuż przy rogu plakatu: jego kolor to tło plakatu, a jego alfa mówi,
@@ -157,11 +159,12 @@ async function renderFixed(node: HTMLElement, shape: PosterShape, size: Size): P
 // Social (kwadrat/story): PNG z układu kwadratowego; format wyższy niż kwadrat
 // dostaje dostawkę w kolorze tła plakatu. Wysokość bierzemy z węzła, bo
 // kwadrat może urosnąć w dół (PosterFrame `grow`). Stałe wysokie `story`
-// rasteryzujemy wprost do rozmiaru formatu.
-async function renderSocial(node: HTMLElement, shape: PosterShape, size: Size): Promise<Blob> {
+// rasteryzujemy wprost do rozmiaru formatu. `scale` to gęstość pikseli układu
+// kwadratowego (`size` jest już powiększony).
+async function renderSocial(node: HTMLElement, shape: PosterShape, size: Size, scale = 1): Promise<Blob> {
   if (shape === 'story') return canvasToPngBlob(await rasterise(node, 'story', size))
   const layout = { width: SHAPE_SIZE.square.width, height: Math.max(SHAPE_SIZE.square.height, node.offsetHeight) }
-  const posterDataUrl = await rendered(() => toPng(node, { ...layout, pixelRatio: 1 }))
+  const posterDataUrl = await rendered(() => toPng(node, { ...layout, pixelRatio: scale }))
   return (await fetch(await compositeOnCanvas(posterDataUrl, size))).blob()
 }
 
@@ -194,10 +197,11 @@ export interface RenderedPoster {
 export async function renderPoster(node: HTMLElement, opts: DownloadOptions): Promise<RenderedPoster> {
   const format = EXPORT_FORMATS[opts.formatKey] ?? EXPORT_FORMATS.square
   if (format.paper) return renderPrint(node, format.paper, opts)
+  const size = outputSize(format, opts.scale) ?? format
   const blob =
     opts.shape !== 'story' && format.shape
-      ? await renderFixed(node, format.shape, format)
-      : await renderSocial(node, opts.shape === 'story' ? 'story' : 'square', format)
+      ? await renderFixed(node, format.shape, size)
+      : await renderSocial(node, opts.shape === 'story' ? 'story' : 'square', size, opts.scale)
   return { blob, extension: 'png' }
 }
 

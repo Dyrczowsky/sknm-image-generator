@@ -101,6 +101,24 @@ describe('downloadPoster (social)', () => {
   })
 })
 
+describe('downloadPoster (scale)', () => {
+  const base = { orientation: 'portrait', fileType: 'png', scale: 2 } as const
+
+  it('kwadrat, post i Story: dwa razy więcej pikseli', async () => {
+    await downloadPoster(node, 'p', { ...base, formatKey: 'square', shape: 'square' })
+    expect(toPng).toHaveBeenCalledWith(node, expect.objectContaining({ width: 1080, height: 1080, pixelRatio: 2 }))
+    await downloadPoster(node, 'p', { ...base, formatKey: 'fbPost', shape: 'post' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 2160, canvasHeight: 2700 }))
+    await downloadPoster(node, 'p', { ...base, formatKey: 'story', shape: 'story' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 2160, canvasHeight: 3840 }))
+  })
+
+  it('baner zostaje w rozmiarze formatu', async () => {
+    await downloadPoster(node, 'p', { ...base, formatKey: 'fbCover', shape: 'cover' })
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 1640, canvasHeight: 624 }))
+  })
+})
+
 describe('canvasSizeFor', () => {
   it('plakat mniejszy niż format: rozmiar formatu (story dostaje dostawkę)', () => {
     expect(canvasSizeFor({ width: 1080, height: 1920 }, { width: 1080, height: 1080 })).toEqual({ width: 1080, height: 1920 })

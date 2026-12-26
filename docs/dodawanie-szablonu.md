@@ -325,6 +325,12 @@ Wtedy `shapeFor` zwraca dla Story kształt `'story'` (`SHAPE_SIZE.story` =
 w `src/posters/export.ts`). Komponent wykrywa to przez
 `usePosterShape().shape === 'story'`. Podgląd: `/poster/<klucz>?shape=story`.
 
+**Większy plik (`exportScale`).** `exportScale: 2` w rejestrze podwaja
+piksele pobieranego pliku social (np. kwadrat 2160×2160) bez zmiany układu.
+Używa go `fotorelacja`, żeby logo PK miało w pliku co najmniej 64 px także
+wtedy, gdy rząd znaków się zmniejszy. Banery i papier pomijają tę flagę.
+API też: zapisuje pliki 1:1, bo magazyn obrazów przyjmuje do 10 MB.
+
 Strefy bezpieczne Story (interfejs Instagrama/Facebooka zasłania krawędzie):
 nic ważnego w górnych **250 px** i dolnych **340 px** — zostaw tam tylko tło
 i dekorację (w `ciekawostka`: `padding: 250px 72px 340px`).

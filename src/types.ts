@@ -184,6 +184,9 @@ export interface RegistryEntry {
   bannerAgenda?: boolean
   // Layout ma własny wysoki układ Story (1080×1920) zamiast kwadratu na wysokim płótnie.
   storyShape?: boolean
+  // Ile razy większy od formatu jest pobierany plik social (domyślnie 1). Układ
+  // zostaje ten sam, rośnie liczba pikseli.
+  exportScale?: number
   // Layout tylko dla banerów (np. „Warsztat – bez zdjęcia"): ukryty w trybie
   // „Social media i druk"; przełączenie na ten tryb wybiera `fallbackKey`.
   bannerOnly?: { fallbackKey: string }

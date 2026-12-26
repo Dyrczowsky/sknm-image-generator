@@ -18,7 +18,7 @@ const logoAt = (markup: string) => markup.indexOf('alt="Logo"')
 
 const posters = Object.entries(posterRegistry).filter(([k, e]) => !e.bannerOnly && k !== 'plakatNaukowy')
 // Layouty za ciasne na wiersz nad stopką - kod zawsze w rzędzie stopki.
-const INLINE_ONLY = ['konferencja', 'rekrutacja']
+const INLINE_ONLY = ['konferencja', 'rekrutacja', 'fotorelacja']
 const roomy = posters.filter(([k]) => !INLINE_ONLY.includes(k))
 const banners = Object.entries(posterRegistry)
 

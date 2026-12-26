@@ -56,6 +56,15 @@ export function isPrintFormat(formatKey: string): boolean {
   return Boolean(EXPORT_FORMATS[formatKey]?.paper)
 }
 
+// Rozmiar pliku o stałych pikselach. `scale` (`exportScale` layoutu) powiększa
+// tylko grafiki social - banery mają rozmiar narzucony przez serwis, a papier
+// liczy się z dpi (`undefined`).
+export function outputSize(format: ExportFormat, scale = 1): { width: number; height: number } | undefined {
+  if (format.paper) return undefined
+  const k = format.medium === 'social' ? scale : 1
+  return { width: format.width * k, height: format.height * k }
+}
+
 // `tallStory`: layout ma własny wysoki układ Story (`storyShape`) - wtedy format
 // Story dostaje kształt `story`, a nie kwadrat z dostawką tła.
 export function shapeFor(formatKey: string, orientation: Orientation, tallStory = false): PosterShape {
