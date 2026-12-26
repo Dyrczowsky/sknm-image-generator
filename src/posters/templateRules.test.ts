@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { posterRegistry } from './registry'
 import { PosterShapeContext } from './shape'
 import type { PosterShape } from '../types'
-import { LOGO_HEIGHT, PRINT_LOGO_SCALE } from './theme'
+import { LOGO_HEIGHT, PRINT_LOGO_SCALE, logoSizing } from './theme'
 import { EXPORT_FORMATS } from './formats'
 import { SHAPE_SIZE } from './shape'
 
@@ -31,13 +31,20 @@ describe('wspólne zasady szablonów', () => {
     for (const shape of ['portrait', 'landscape'] as const) expect(logoHeights(markup(key, shape))).toEqual([LOGO_HEIGHT * PRINT_LOGO_SCALE])
   })
 
-  it.each(Object.keys(posterRegistry))('%s: baner ma w pliku logo PK co najmniej 64 px', (key) => {
+  it.each(Object.keys(posterRegistry))('%s: baner ma w pliku logo PK co najmniej 128 px', (key) => {
     for (const formatKey of BANNERS) {
       const format = EXPORT_FORMATS[formatKey]
       const shape = format.shape ?? 'square'
       const scale = (format.width ?? 0) / SHAPE_SIZE[shape].width
-      for (const height of logoHeights(markup(key, shape, 'Banner'))) expect(height * scale).toBeGreaterThanOrEqual(64)
+      for (const height of logoHeights(markup(key, shape, 'Banner'))) expect(height * scale).toBeGreaterThanOrEqual(128)
     }
+  })
+
+  it.each(['square', 'story', 'fbPost', ...BANNERS])('%s: logo ściśnięte dodatkowymi logotypami ma w pliku co najmniej 64 px', (formatKey) => {
+    const format = EXPORT_FORMATS[formatKey]
+    const shape = format.shape ?? 'square'
+    const scale = (format.width ?? 0) / SHAPE_SIZE[shape].width
+    expect(Math.round(logoSizing(shape).squeeze * scale)).toBeGreaterThanOrEqual(64)
   })
 
   it.each(POSTERS)('%s: tytuł plakatu i banera dopasowuje się do miejsca', (key) => {

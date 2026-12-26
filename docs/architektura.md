@@ -635,7 +635,7 @@ Plakat renderuje się w jednym z pięciu kształtów (`src/posters/shape.ts`):
 | `portrait` | 1080 × 1528 | A4/A3/A2 w pionie |
 | `landscape` | 1528 × 1080 | A4/A3/A2 w poziomie |
 | `cover` | 1640 × 624 | baner: okładka strony na Facebooku |
-| `event` | 1192 × 624 | baner: okładka wydarzenia na Facebooku (eksport 1920 × 1005) |
+| `event` | 1192 × 624 | baner: okładka wydarzenia na Facebooku (eksport 3840 × 2010) |
 
 Kształt niesie kontekst Reacta (`PosterShapeContext`), ustawiany przez
 `PosterScaled`; `PosterFrame` i szablony czytają go przez `usePosterShape()`.
@@ -645,9 +645,9 @@ układu — tylko rozdzielczość eksportu (`src/posters/formats.ts`).
 Eksport (`src/posters/export.ts`):
 
 - **Kwadrat / Story** — PNG z układu 1080 px, w dwa razy większej liczbie pikseli
-  (`SOCIAL_SCALE`), np. kwadrat 2160×2160.
+  (`FILE_SCALE`), np. kwadrat 2160×2160.
 - **Banery (Facebook)** — PNG: układ banera rasteryzowany wprost do rozmiaru
-  formatu (1640×624 albo 1920×1005).
+  formatu (3280×1248, 3840×2010 albo 3200×1000, też `FILE_SCALE`).
 - **A4 / A3 / A2** — rasteryzacja do rozmiaru papieru w px przy 300 dpi;
   gdy przeglądarka nie udźwignie canvasu, drabinka schodzi na 200 i 150 dpi
   (`dpiLadder.ts`), a kreator pokazuje, która rozdzielczość się udała.

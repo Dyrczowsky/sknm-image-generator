@@ -112,7 +112,7 @@ export const LOGO_SQUEEZE_HEIGHT = 32
 // format social): logotypy ×1,5, żeby napis był czytelny z kilku kroków.
 export const PRINT_LOGO_SCALE = 1.5
 // Karuzela na stronie zapisuje układ 2000 px jako 1600 px, więc logo w układzie
-// jest o tyle większe - w pliku ma te same 64 px.
+// jest o tyle większe - w pliku ma tę samą wysokość co na innych banerach.
 export const CAROUSEL_LOGO_SCALE = 1.25
 
 // Rozmiary logotypów stopki w danym kształcie (wszystko w px układu).

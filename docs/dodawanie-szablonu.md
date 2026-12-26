@@ -322,8 +322,8 @@ Wtedy `shapeFor` zwraca dla Story kształt `'story'` (`SHAPE_SIZE.story` =
 w `src/posters/export.ts`). Komponent wykrywa to przez
 `usePosterShape().shape === 'story'`. Podgląd: `/poster/<klucz>?shape=story`.
 
-**Rozmiar pliku i logo.** Pliki social mają dwa razy więcej pikseli niż układ
-(`SOCIAL_SCALE` w `formats.ts`, np. kwadrat 2160×2160). Uczelnia wymaga logo PK
+**Rozmiar pliku i logo.** Pliki social i banery mają dwa razy więcej pikseli
+(`FILE_SCALE` w `formats.ts`, np. kwadrat 2160×2160). Uczelnia wymaga logo PK
 o wysokości co najmniej 64 px, więc `PosterFooter` rysuje je w układzie na 64 px
 w każdym szablonie i zmniejsza dopiero przy dodatkowych logotypach. API zapisuje
 pliki 1:1, bo magazyn obrazów przyjmuje do 10 MB.

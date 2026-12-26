@@ -32,21 +32,22 @@ export interface PaperFormat extends FormatBase {
 
 export type ExportFormat = PixelFormat | PaperFormat
 
-// Plik social ma dwa razy więcej pikseli niż układ 1080 px: logo PK trzyma
-// w nim wymagane 64 px także wtedy, gdy rząd logotypów się zmniejszy.
-export const SOCIAL_SCALE = 2
+// Pliki social i banery mają dwa razy więcej pikseli niż rozmiar nominalny
+// platformy: logo PK trzyma w nich wymagane 64 px także wtedy, gdy rząd
+// logotypów się zmniejszy.
+export const FILE_SCALE = 2
 
 export const EXPORT_FORMATS: Record<string, ExportFormat> = {
-  square: { label: 'Kwadrat · 2160×2160', medium: 'social', width: 1080 * SOCIAL_SCALE, height: 1080 * SOCIAL_SCALE },
-  story: { label: 'Story · 2160×3840', medium: 'social', width: 1080 * SOCIAL_SCALE, height: 1920 * SOCIAL_SCALE },
-  fbPost: { label: 'Facebook post · 2160×2700 (4:5)', medium: 'social', width: 1080 * SOCIAL_SCALE, height: 1350 * SOCIAL_SCALE, shape: 'post' },
+  square: { label: 'Kwadrat · 2160×2160', medium: 'social', width: 1080 * FILE_SCALE, height: 1080 * FILE_SCALE },
+  story: { label: 'Story · 2160×3840', medium: 'social', width: 1080 * FILE_SCALE, height: 1920 * FILE_SCALE },
+  fbPost: { label: 'Facebook post · 2160×2700 (4:5)', medium: 'social', width: 1080 * FILE_SCALE, height: 1350 * FILE_SCALE, shape: 'post' },
   a4: { label: 'A4 · 210×297 mm', medium: 'social', paper: { widthMm: 210, heightMm: 297 } },
   a3: { label: 'A3 · 297×420 mm', medium: 'social', paper: { widthMm: 297, heightMm: 420 } },
   a2: { label: 'A2 · 420×594 mm', medium: 'social', paper: { widthMm: 420, heightMm: 594 } },
   b2: { label: 'B2 · 500×707 mm', medium: 'social', paper: { widthMm: 500, heightMm: 707 } },
-  fbCover: { label: 'Facebook · okładka strony · 1640×624', medium: 'banner', width: 1640, height: 624, shape: 'cover' },
-  fbEvent: { label: 'Facebook · wydarzenie · 1920×1005', medium: 'banner', width: 1920, height: 1005, shape: 'event' },
-  wwwCarousel: { label: 'Strona SKNM · karuzela · 1600×500', medium: 'banner', width: 1600, height: 500, shape: 'carousel' },
+  fbCover: { label: 'Facebook · okładka strony · 3280×1248', medium: 'banner', width: 1640 * FILE_SCALE, height: 624 * FILE_SCALE, shape: 'cover' },
+  fbEvent: { label: 'Facebook · wydarzenie · 3840×2010', medium: 'banner', width: 1920 * FILE_SCALE, height: 1005 * FILE_SCALE, shape: 'event' },
+  wwwCarousel: { label: 'Strona SKNM · karuzela · 3200×1000', medium: 'banner', width: 1600 * FILE_SCALE, height: 500 * FILE_SCALE, shape: 'carousel' },
 }
 
 // Format wybierany po przejściu na daną zakładkę.

@@ -115,7 +115,7 @@ describe('downloadPoster (rozmiar pliku)', () => {
 
   it('baner zostaje w rozmiarze formatu', async () => {
     await downloadPoster(node, 'p', { ...base, formatKey: 'fbCover', shape: 'cover' })
-    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 1640, canvasHeight: 624 }))
+    expect(toCanvas).toHaveBeenLastCalledWith(node, expect.objectContaining({ canvasWidth: 3280, canvasHeight: 1248 }))
   })
 })
 

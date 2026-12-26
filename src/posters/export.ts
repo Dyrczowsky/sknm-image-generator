@@ -166,7 +166,7 @@ async function renderSocial(node: HTMLElement, shape: PosterShape, size: Size): 
 }
 
 // Ten sam kod co przycisk "Pobierz", ale zwraca PNG zamiast zapisywać plik
-// (używa go strona /render dla API). Rozmiar układu, bez SOCIAL_SCALE: magazyn
+// (używa go strona /render dla API). Rozmiar układu, bez FILE_SCALE: magazyn
 // obrazów API przyjmuje pliki do 10 MB.
 export function renderSocialPng(node: HTMLElement, formatKey: 'square' | 'story', shape: PosterShape): Promise<Blob> {
   return renderSocial(node, shape, SHAPE_SIZE[formatKey])
