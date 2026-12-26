@@ -1,7 +1,7 @@
-import { toPlain } from '../richText'
 import { PosterFooter } from './blocks/PosterFooter'
 import type { PosterProps } from '../types'
 import { BRANDING_SHORT, SITE_URL } from './copy'
+import { useOptionalText } from './evenHeight'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { fontMono, leading, TITLE_TRACKING } from './theme'
@@ -16,6 +16,7 @@ import { Triangle } from './blocks/Triangle'
 // cytatów i podziękowań.
 export function PosterOgloszenie({ data, scheme, accent, lang = 'pl' }: PosterProps) {
   const { raw, logoSlots, qrUrl, qrSide, qrPlacement, fx, titleScale, textScale } = withPlaceholders(data)
+  const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('ogloszenie', scheme, accent)
 
   return (
@@ -38,8 +39,8 @@ export function PosterOgloszenie({ data, scheme, accent, lang = 'pl' }: PosterPr
           label="Treść ogłoszenia / cytatu"
           style={{ fontSize: 72 * titleScale, fontWeight: 800, lineHeight: leading(1.08, titleScale), letterSpacing: TITLE_TRACKING, maxWidth: '18ch', textWrap: 'balance', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
         />
-        {toPlain(raw.subtitle ?? '') !== '' && (
-          <div style={{ font: `700 ${24 * textScale}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...fx('subtitle') }}>
+        {(subtitle.shown || subtitle.reserved) && (
+          <div style={{ font: `700 ${24 * textScale}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...(subtitle.reserved ? { visibility: 'hidden' } : undefined), ...fx('subtitle') }}>
             — <PosterText as="span" path="subtitle" value={raw.subtitle} transform="uppercase" inline label="Autor / podpis" />
           </div>
         )}

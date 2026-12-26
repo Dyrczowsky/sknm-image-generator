@@ -1,3 +1,4 @@
+import { lookOf } from '../editor/seriesLook'
 import { fromSnapshot } from '../snapshot/snapshot'
 import type { EditorSnapshot } from '../snapshot/snapshot'
 import { shapeFor } from '../posters/formats'
@@ -15,21 +16,23 @@ interface SnapshotThumbProps {
 // Miniatura plakatu ze snapshotu w polu `box`×`box`. Obrazów nie wczytuje -
 // plakaty pokazują wtedy własne zaślepki. Nie zna historii ani projektów.
 export function SnapshotThumb({ snapshot, box }: SnapshotThumbProps) {
-  const poster = posterRegistry[snapshot.poster_key]
+  const known = posterRegistry[snapshot.poster_key]
   const frame = { width: box, height: box }
-  if (!poster) return <div className="bg-border" style={frame} />
+  if (!known) return <div className="bg-border" style={frame} />
 
-  const { form, colorScheme, lang } = fromSnapshot(snapshot, () => undefined)
+  const state = fromSnapshot(snapshot, () => undefined)
   const { medium, format, orientation } = snapshot.export
+  // Seria: miniatura pokazuje jej pierwszą grafikę.
+  const { form, posterKey, colors } = lookOf(state.form, snapshot.poster_key, decodeScheme(state.colorScheme), medium, null)
+  const poster = posterRegistry[posterKey] ?? known
   const shape = shapeFor(format, orientation, Boolean(poster.storyShape))
   const { width, height } = SHAPE_SIZE[shape]
   const Poster = medium === 'banner' ? poster.Banner : poster.Component
-  const { scheme, accent } = decodeScheme(colorScheme)
 
   return (
     <div className="flex items-center justify-center" style={frame}>
       <PosterScaled size={(box * width) / Math.max(width, height)} shape={shape}>
-        <Poster data={form} scheme={scheme} accent={accent} lang={lang} />
+        <Poster data={form} scheme={colors.scheme} accent={colors.accent} lang={state.lang} />
       </PosterScaled>
     </div>
   )

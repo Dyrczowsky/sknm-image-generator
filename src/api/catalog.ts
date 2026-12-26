@@ -29,7 +29,7 @@ export const USE_FOR: Record<string, string> = {
   absolwent: 'Seria jubileuszowa: portret byłego członka koła, czym zajmuje się dziś i kilka zdań o nim.',
 }
 
-const FIELDS_BY_KEY: Record<string, FieldSpec[]> = {
+export const FIELDS_BY_KEY: Record<string, FieldSpec[]> = {
   wyklad: WYKLAD_FIELDS,
   warsztat: WARSZTAT_FIELDS,
   konferencja: KONFERENCJA_FIELDS,
@@ -43,7 +43,7 @@ const FIELDS_BY_KEY: Record<string, FieldSpec[]> = {
   absolwent: ABSOLWENT_FIELDS,
 }
 
-const PHOTO_LABELS: Record<string, string> = {
+export const PHOTO_LABELS: Record<string, string> = {
   warsztat: WARSZTAT_PHOTO_LABEL,
   data: DATA_PHOTO_LABEL,
   gosc: GOSC_PHOTO_LABEL,

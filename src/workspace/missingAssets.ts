@@ -34,5 +34,13 @@ export function retainMissing(current: EditorSnapshot, missing: MissingAssets | 
   for (const fieldKey of new Set([...Object.keys(current.form.photos), ...Object.keys(source.form.photos)])) {
     photos[fieldKey] = retainList(current.form.photos[fieldKey] ?? [], source.form.photos[fieldKey] ?? [], (photo) => lostRefs.has(photo.asset), samePhoto)
   }
-  return { ...current, form: { ...current.form, graphics, photos } }
+  // Pozycje serii są rozpoznawane po `id`: usunięta przez użytkownika nie wraca.
+  const series = current.form.series && {
+    ...current.form.series,
+    items: current.form.series.items.map((item) => {
+      const before = source.form.series?.items.find(({ id }) => id === item.id)
+      return before ? { ...item, photos: retainList(item.photos, before.photos, (photo) => lostRefs.has(photo.asset), samePhoto) } : item
+    }),
+  }
+  return { ...current, form: { ...current.form, graphics, photos, series } }
 }

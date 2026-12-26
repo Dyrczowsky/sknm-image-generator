@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { EDITOR_TABS, EDITOR_TAB_STORAGE_KEY, parseEditorTab, serializeEditorTab } from './uiState'
 
 describe('EDITOR_TABS', () => {
-  it('ma trzy zakładki z polskimi etykietami', () => {
+  it('ma cztery zakładki z polskimi etykietami', () => {
     expect(EDITOR_TABS.map(t => [t.tab, t.label])).toEqual([
       ['template', 'Szablon'],
       ['content', 'Treść'],
       ['look', 'Wygląd'],
+      ['series', 'Seria'],
     ])
   })
   it('klucz zapisu', () => {

@@ -163,8 +163,8 @@ describe('HistoryList', () => {
   })
 
   const snapshot = (export_: Partial<EditorSnapshot['export']>): EditorSnapshot => ({
-    v: 2, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: { ...DEFAULT_EXPORT_SETTINGS, ...export_ },
-    form: { ...EMPTY_FORM, graphics: [], photos: {}, title: 'Mój wykład' },
+    v: 3, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: { ...DEFAULT_EXPORT_SETTINGS, ...export_ },
+    form: { ...EMPTY_FORM, series: null, graphics: [], photos: {}, title: 'Mój wykład' },
   })
 
   it('wpis bez snapshotu: kwadratowa miniatura właściwego layoutu', () => {

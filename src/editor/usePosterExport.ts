@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import type { FileType, Medium, Orientation } from '../types'
-import { downloadPoster } from '../posters/export'
+import type { FileType, Medium, Orientation, PosterShape } from '../types'
+import { downloadPoster, renderPoster, saveBlob } from '../posters/export'
+import { buildZip } from '../utils/zip'
+import type { ZipEntry } from '../utils/zip'
 import { printPosterPdf } from '../posters/printPdf'
 import { DEFAULT_EXPORT_SETTINGS, DEFAULT_FORMAT, formatsFor, isPrintFormat, normalizeExportSettings, shapeFor } from '../posters/formats'
 import type { ExportSettings } from '../posters/formats'
@@ -11,6 +13,17 @@ const FULL_PRINT_DPI = 300
 // Nazwa pliku z tytułu plakatu: bez skrajnych spacji, odstępy jako `_`.
 function fileBasename(title: string): string {
   return (title || 'plakat').trim().replace(/\s+/g, '_')
+}
+
+async function posterReady(node: HTMLElement): Promise<void> {
+  await document.fonts.ready
+  await Promise.all(Array.from(node.querySelectorAll('img'), (img) => img.decode().catch(() => {})))
+}
+
+// Nazwa bezpieczna wewnątrz ZIP-a: `/` w tytule utworzyłby folder.
+export function seriesBasename(title: string): string {
+  // eslint-disable-next-line no-control-regex
+  return fileBasename(title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'seria')
 }
 
 // Ustawienia eksportu i sam eksport. Ustawienia (`settings`) są częścią
@@ -25,6 +38,8 @@ export function usePosterExport(tallStory = false) {
   const [printFileType, setPrintFileType] = useState<FileType>(DEFAULT_EXPORT_SETTINGS.fileType)
   const [exporting, setExporting] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  // Postęp serii; `null`, gdy eksport dotyczy jednej grafiki.
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
 
   const isPrint = isPrintFormat(format)
   const shape = shapeFor(format, orientation, tallStory)
@@ -83,6 +98,59 @@ export function usePosterExport(tallStory = false) {
     }
   }
 
+  // Seria w jednym ZIP-ie. `show(i)` synchronicznie rysuje grafikę `i` w żywym
+  // podglądzie i oddaje jego węzeł oraz kształt (plansza może mieć inny) - każdy plik powstaje więc tą samą drogą co
+  // pojedynczy. Nieudana grafika nie zabiera pozostałych.
+  const downloadSeries = async (total: number, show: (index: number) => { node: HTMLElement | null; shape: PosterShape }, title: string, onSaved?: () => Promise<void>) => {
+    if (exporting) return
+    flushSync(() => {
+      setExporting(true)
+      setProgress({ done: 0, total })
+      setNote(null)
+    })
+    const base = seriesBasename(title)
+    const entries: ZipEntry[] = []
+    const failed: number[] = []
+    let lowDpi: number | undefined
+    try {
+      for (let i = 0; i < total; i++) {
+        try {
+          const { node, shape } = show(i)
+          if (!node) throw new Error('brak węzła plakatu')
+          // Plansza montuje inny szablon: jego fonty i logotypy muszą dojść,
+          // zanim plakat zmierzy tekst i trafi do pliku.
+          await posterReady(node)
+          const { blob, extension, dpi } = await renderPoster(node, { formatKey: format, orientation, fileType, shape })
+          if (dpi !== undefined && dpi < FULL_PRINT_DPI) lowDpi = Math.min(lowDpi ?? dpi, dpi)
+          entries.push({ name: `${base}-${String(i + 1).padStart(2, '0')}.${extension}`, data: new Uint8Array(await blob.arrayBuffer()) })
+        } catch {
+          failed.push(i + 1)
+        }
+        setProgress({ done: i + 1, total })
+      }
+      if (entries.length === 0) {
+        setNote('Nie udało się wygenerować serii. Spróbuj mniejszego formatu.')
+        return
+      }
+      saveBlob(buildZip(entries), `${base}.zip`)
+      const notes = [
+        failed.length > 0 && `W pliku ZIP brakuje grafik: ${failed.join(', ')}. Nie udało się ich wygenerować.`,
+        lowDpi !== undefined && `Część plików zapisano w ${lowDpi} dpi — przeglądarka nie obsłużyła ${FULL_PRINT_DPI} dpi.`,
+      ]
+      try {
+        await onSaved?.()
+      } catch {
+        notes.push('Plik zapisany, ale nie udało się dopisać wpisu do historii.')
+      }
+      setNote(notes.filter(Boolean).join(' ') || null)
+    } catch {
+      setNote('Nie udało się zapisać pliku ZIP.')
+    } finally {
+      setProgress(null)
+      setExporting(false)
+    }
+  }
+
   // Wektorowy PDF przez druk przeglądarki; plakat statyczny jak przy `download`.
   const printPdf = async (node: HTMLElement) => {
     if (exporting) return
@@ -114,9 +182,11 @@ export function usePosterExport(tallStory = false) {
     setFileType: setPrintFileType,
     shape,
     exporting,
+    progress,
     note,
     dismissNote: () => setNote(null),
     download,
+    downloadSeries,
     printPdf,
   }
 }

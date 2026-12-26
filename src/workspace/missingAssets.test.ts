@@ -11,8 +11,8 @@ const C = `${'c'.repeat(64)}.svg`
 const D = `${'d'.repeat(64)}.png`
 
 const snapshot = (form: Partial<SnapshotForm>): EditorSnapshot => ({
-  v: 2, poster_key: 'gosc', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
-  form: { ...EMPTY_FORM, graphics: [], photos: {}, ...form },
+  v: 3, poster_key: 'gosc', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
+  form: { ...EMPTY_FORM, graphics: [], photos: {}, series: null, ...form },
 })
 
 // Stan edytora po otwarciu `source`, gdy `known` to jedyne wczytane grafiki -

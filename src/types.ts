@@ -65,7 +65,23 @@ export interface FormValues extends Record<FormTextField, string> {
   // Baner: treść w środkowym pasie, który Facebook pokazuje na telefonie
   // (wyłączone: treść prawie do krawędzi, np. karuzela strony).
   bannerFbMargins: boolean
+  // Seria grafik o wspólnym wyglądzie (src/editor/series.ts); `null` = jedna grafika.
+  series: Series | null
 }
+
+// Pozycja serii: zdjęcia zastępują `photos.photo`, podpis trafia do pola serii.
+// `own` = plansza: własny szablon, teksty i widoczność pól (podpis się nie liczy).
+export interface SeriesItem { id: string; photos: PhotoValue[]; caption: string; own: SeriesOwn | null }
+export interface SeriesOwn {
+  posterKey: string
+  // Zakodowana kolorystyka; `null` = wspólna, o ile szablon planszy ją ma.
+  colorScheme: string | null
+  texts: Record<FormTextField, string>
+  visibility: FieldVisibility
+}
+// `items` nigdy nie jest puste - pusta seria to `null`. `evenHeight`: teksty
+// zajmują na każdej grafice tyle miejsca, ile najdłuższy z nich.
+export interface Series { captionField: FormTextField; evenHeight: boolean; items: SeriesItem[] }
 
 // Przekształcenie stanu formularza. Formularze zgłaszają zmiany jako takie
 // funkcje (gotowe są w editor/formState.ts), a edytor podaje je do `setForm`.

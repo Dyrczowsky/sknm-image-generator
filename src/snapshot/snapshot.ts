@@ -2,9 +2,10 @@ import { toPlain } from '../richText'
 import { EMPTY_FORM, textFieldsOf } from '../editor/formState'
 import { DEFAULT_EXPORT_SETTINGS, normalizeExportSettings } from '../posters/formats'
 import type { ExportSettings } from '../posters/formats'
+import { MAX_SERIES } from '../editor/series'
 import { MAX_GRAPHICS } from '../posters/theme'
 import { FORM_TEXT_FIELDS } from '../types'
-import type { DraftRow, FieldVisibility, FormTextField, FormValues, HistoryEntry, ListItem, PhotoValue, PosterLang } from '../types'
+import type { DraftRow, FieldVisibility, FormTextField, FormValues, HistoryEntry, ListItem, PhotoValue, PosterLang, Series, SeriesItem, SeriesOwn } from '../types'
 
 // Pełny, wersjonowany opis wszystkiego, co wpływa na plakat. Ten sam kształt
 // trzymają lokalna kopia robocza, projekty w chmurze i wpisy historii.
@@ -12,7 +13,9 @@ import type { DraftRow, FieldVisibility, FormTextField, FormValues, HistoryEntry
 // (`<sha256>.<jpg|png|svg>`), więc snapshot jest małym JSON-em.
 // v2: pola tekstowe mogą nieść formatowanie (znaki sterujące z src/richText/);
 // v1 czyta się bez zmian, bo zwykły tekst jest poprawnym tekstem z formatowaniem.
-export const SNAPSHOT_VERSION = 2
+// v3: seria grafik (`form.series`). Starsza aplikacja pominęłaby to pole i skasowała
+// serię autozapisem, dlatego ma odmówić otwarcia.
+export const SNAPSHOT_VERSION = 3
 
 export interface SnapshotPhoto {
   asset: string
@@ -24,13 +27,16 @@ export interface SnapshotPhoto {
 // Formularz z obrazami zastąpionymi przez refy. Typ wynika z `FormValues`,
 // więc nowe pole formularza nie skompiluje się, dopóki nie obsłuży go
 // `parseForm` niżej.
-export type SnapshotForm = Omit<FormValues, 'graphics' | 'photos'> & {
+export type SnapshotForm = Omit<FormValues, 'graphics' | 'photos' | 'series'> & {
   graphics: string[]
   photos: Record<string, SnapshotPhoto[]>
+  series: SnapshotSeries | null
 }
 
+export type SnapshotSeries = Omit<Series, 'items'> & { items: (Omit<SeriesItem, 'photos'> & { photos: SnapshotPhoto[] })[] }
+
 export interface EditorSnapshot {
-  v: 2
+  v: 3
   poster_key: string
   color_scheme: string | null
   lang: PosterLang
@@ -75,15 +81,16 @@ export function toSnapshot(state: EditorState, refOf: (dataUrl: string) => strin
     const ref = refOf(src)
     return isAssetRef(ref) ? ref : undefined
   }
-  const photos: Record<string, SnapshotPhoto[]> = {}
-  for (const [fieldKey, gallery] of Object.entries(form.photos)) {
+  const refsOf = (gallery: PhotoValue[]): SnapshotPhoto[] => {
     const entries: SnapshotPhoto[] = []
     for (const photo of gallery) {
       const asset = assetOf(photo.src)
       if (asset !== undefined) entries.push({ asset, x: photo.x, y: photo.y, ...(photo.zoom ? { zoom: photo.zoom } : {}) })
     }
-    photos[fieldKey] = entries
+    return entries
   }
+  const photos: Record<string, SnapshotPhoto[]> = {}
+  for (const [fieldKey, gallery] of Object.entries(form.photos)) photos[fieldKey] = refsOf(gallery)
   return {
     v: SNAPSHOT_VERSION,
     poster_key: state.posterKey,
@@ -94,6 +101,7 @@ export function toSnapshot(state: EditorState, refOf: (dataUrl: string) => strin
       ...form,
       graphics: form.graphics.map(assetOf).filter((ref) => ref !== undefined),
       photos,
+      series: form.series && { ...form.series, items: form.series.items.map((item) => ({ ...item, photos: refsOf(item.photos) })) },
     },
   }
 }
@@ -110,21 +118,24 @@ export function fromSnapshot(snapshot: EditorSnapshot, srcOf: (ref: string) => s
   }
   const { form } = snapshot
   const graphics = form.graphics.map(resolve).filter((src) => src !== undefined)
-  const photos: Record<string, PhotoValue[]> = {}
-  for (const [fieldKey, gallery] of Object.entries(form.photos)) {
+  const imagesOf = (gallery: SnapshotPhoto[]): PhotoValue[] => {
     const entries: PhotoValue[] = []
     for (const photo of gallery) {
       const src = resolve(photo.asset)
       if (src !== undefined) entries.push({ src, x: photo.x, y: photo.y, ...(photo.zoom ? { zoom: photo.zoom } : {}) })
     }
-    photos[fieldKey] = entries
+    return entries
   }
+  const photos: Record<string, PhotoValue[]> = {}
+  for (const [fieldKey, gallery] of Object.entries(form.photos)) photos[fieldKey] = imagesOf(gallery)
+  // Pozycja bez wczytanego zdjęcia zostaje na liście - ma jeszcze podpis.
+  const series = form.series && { ...form.series, items: form.series.items.map((item) => ({ ...item, photos: imagesOf(item.photos) })) }
   return {
     posterKey: snapshot.poster_key,
     colorScheme: snapshot.color_scheme,
     lang: snapshot.lang,
     exportSettings: snapshot.export,
-    form: { ...form, graphics, photos },
+    form: { ...form, graphics, photos, series },
     missing: [...missing],
   }
 }
@@ -184,6 +195,34 @@ function parseListItem(raw: unknown): ListItem | undefined {
   return Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
 }
 
+// Plansza z własnym szablonem. Nieznany szablon zostaje: rejestr zna go ten, kto
+// rysuje (`lookOf`), a odrzucenie skasowałoby teksty przy autozapisie.
+function parseOwn(raw: unknown): SeriesOwn | null {
+  if (!isObject(raw) || typeof raw.posterKey !== 'string' || raw.posterKey.length === 0) return null
+  const texts: Json = isObject(raw.texts) ? raw.texts : {}
+  return {
+    posterKey: raw.posterKey,
+    colorScheme: parseColorScheme(raw.colorScheme),
+    texts: textFieldsOf(Object.fromEntries(FORM_TEXT_FIELDS.map((name) => [name, textOr(texts[name], '')]))),
+    visibility: parseVisibility(raw.visibility),
+  }
+}
+
+// Seria: najwyżej MAX_SERIES pozycji, bez pozycji - `null`. `id` jest kluczem
+// wiersza i wyboru, więc brakujące albo powtórzone dostaje nowe.
+function parseSeries(raw: unknown): SnapshotSeries | null {
+  if (!isObject(raw) || !Array.isArray(raw.items)) return null
+  const seen = new Set<string>()
+  const items = raw.items.filter(isObject).slice(0, MAX_SERIES).map((item) => {
+    const id = typeof item.id === 'string' && item.id && !seen.has(item.id) ? item.id : crypto.randomUUID()
+    seen.add(id)
+    const photos = Array.isArray(item.photos) ? item.photos.map(parsePhoto).filter((photo) => photo !== undefined) : []
+    return { id, photos, caption: textOr(item.caption, ''), own: parseOwn(item.own) }
+  })
+  if (items.length === 0) return null
+  return { captionField: FORM_TEXT_FIELDS.find((name) => name === raw.captionField) ?? 'subtitle', evenHeight: flagOr(raw.evenHeight, true), items }
+}
+
 // Literał bez rozsmarowywania wejścia: każde pole jest wymienione, a brakujące
 // lub źle otypowane bierze wartość z EMPTY_FORM.
 function parseForm(raw: unknown): SnapshotForm {
@@ -219,6 +258,7 @@ function parseForm(raw: unknown): SnapshotForm {
     ciekawostkaLayout: source.ciekawostkaLayout === 'panorama' || source.ciekawostkaLayout === 'archiwum' ? source.ciekawostkaLayout : 'zdjecie',
     bannerShowEvent: flagOr(source.bannerShowEvent, EMPTY_FORM.bannerShowEvent),
     bannerFbMargins: flagOr(source.bannerFbMargins, EMPTY_FORM.bannerFbMargins),
+    series: parseSeries(source.series),
   }
 }
 
@@ -236,7 +276,7 @@ export function parseSnapshot(raw: unknown, knownLayouts: readonly string[]): Pa
   if (typeof v !== 'number') return { ok: false, reason: 'invalid' }
   // Wersja idzie pierwsza: nowszy zapis może mieć inny kształt reszty pól.
   if (v > SNAPSHOT_VERSION) return { ok: false, reason: 'newer' }
-  if (v !== SNAPSHOT_VERSION && v !== 1) return { ok: false, reason: 'invalid' }
+  if (v !== SNAPSHOT_VERSION && v !== 2 && v !== 1) return { ok: false, reason: 'invalid' }
   if (typeof posterKey !== 'string' || posterKey.length === 0) return { ok: false, reason: 'invalid' }
   if (!knownLayouts.includes(posterKey)) return { ok: false, reason: 'unknownLayout' }
   return {
@@ -261,6 +301,9 @@ export function assetRefsOf(snapshot: EditorSnapshot): string[] {
   for (const gallery of Object.values(snapshot.form.photos)) {
     for (const photo of gallery) refs.add(photo.asset)
   }
+  for (const item of snapshot.form.series?.items ?? []) {
+    for (const photo of item.photos) refs.add(photo.asset)
+  }
   return [...refs]
 }
 
@@ -274,7 +317,7 @@ export function isBlank(snapshot: EditorSnapshot): boolean {
   const { form } = snapshot
   if (FORM_TEXT_FIELDS.some((name) => hasText(form[name]))) return false
   if (hasText(form.qrUrl)) return false
-  if (form.graphics.length > 0) return false
+  if (form.graphics.length > 0 || form.series) return false
   if (Object.values(form.photos).some((gallery) => gallery.length > 0)) return false
   // Dodany, ale niewypełniony wiersz listy to jeszcze nie treść.
   return !Object.values(form.lists).some((items) => items.some((item) => Object.values(item).some(hasText)))

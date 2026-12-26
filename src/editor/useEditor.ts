@@ -22,6 +22,8 @@ export function useEditor() {
   const [posterKey, setPosterKey] = useState<string | null>(null)
   const [colors, setColors] = useState<ColorChoice>({ scheme: undefined, accent: undefined })
   const [form, setForm] = useState<FormValues>(EMPTY_FORM)
+  // Pozycja serii w podglądzie: stan sesji, poza snapshotem. Nieznana → pierwsza.
+  const [activeSeriesId, selectSeriesItem] = useState<string | null>(null)
 
   const list = templates ?? []
   // Layout, którego lokalnie nie ma (albo jeszcze żaden) → pierwszy szablon.
@@ -54,6 +56,12 @@ export function useEditor() {
     setColors(fitColorsToLayout(posterKey, colors))
   }
 
+  // Koniec serii na planszy: jej szablon i kolorystyka stają się wspólne.
+  const adoptLook = (posterKey: string, choice: ColorChoice) => {
+    setPosterKey(posterKey)
+    setColors(choice)
+  }
+
   // Nowy schemat może zawężać listę akcentów - niedozwolony jest odpinany.
   const selectScheme = (scheme: string) => {
     setColors(fitColorsToLayout(template?.poster_key, { scheme, accent: colors.accent }))
@@ -78,10 +86,13 @@ export function useEditor() {
     template,
     form,
     updateForm: setForm,
+    activeSeriesId,
+    selectSeriesItem,
     colors,
     colorScheme,
     selectTemplate,
     switchLayoutKeepingColors,
+    adoptLook,
     selectScheme,
     selectAccent,
     applyState,

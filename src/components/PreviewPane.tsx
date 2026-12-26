@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import type { ComponentType, CSSProperties, RefObject } from 'react'
+import type { ComponentType, CSSProperties, ReactNode, RefObject } from 'react'
 import type { PosterExport } from '../editor/usePosterExport'
 import { PosterEditContext, setFormPath } from '../posters/edit'
 import type { PosterEdit } from '../posters/edit'
+import { PeerTextsContext } from '../posters/evenHeight'
+import type { PeerTexts } from '../posters/evenHeight'
 import { SHAPE_SIZE } from '../posters/shape'
 import type { AccentName, FormUpdate, PosterLang, PosterProps, RawPosterData } from '../types'
 import { fitWidth, stagePadding } from '../utils/fit'
@@ -14,11 +16,15 @@ import { Icon } from './ui'
 // Szerokość podglądu, zanim scena zostanie zmierzona (pierwszy render, testy).
 const UNMEASURED_SIZE = 360
 
+const NO_PEERS: PeerTexts = {}
+
 interface PreviewPaneProps {
   // Ref do węzła plakatu w pełnej rozdzielczości - z niego powstaje plik.
   posterRef: RefObject<HTMLDivElement | null>
   Component?: ComponentType<PosterProps>
   data: RawPosterData
+  // Teksty innych grafik serii, do wyrównania wysokości.
+  peers?: PeerTexts
   scheme?: string
   accent?: AccentName
   lang: PosterLang
@@ -27,6 +33,8 @@ interface PreviewPaneProps {
   onChange: (update: FormUpdate) => void
   // Panel schowany (telefon, widok „Edycja"): poza kolejką fokusu i czytnikami.
   inert?: boolean
+  // Pasek pod sceną (przełącznik grafik serii).
+  footer?: ReactNode
   className?: string
 }
 
@@ -39,7 +47,7 @@ interface PreviewPaneProps {
 // plakatu, ale nie więcej wysokości, niż zostaje w oknie telefonu między
 // górnymi paskami (ok. 21 rem z dwuwierszowym paskiem eksportu) a dolnym
 // paskiem „Pobierz" (ok. 4 rem) - wysoki plakat A4 też widać w całości.
-export function PreviewPane({ posterRef, Component, data, scheme, accent, lang, exporter, onChange, inert, className }: PreviewPaneProps) {
+export function PreviewPane({ posterRef, Component, data, peers = NO_PEERS, scheme, accent, lang, exporter, onChange, inert, footer, className }: PreviewPaneProps) {
   const [stageRef, stage] = useElementSize<HTMLDivElement>()
   // Plakat może urosnąć w dół ponad kształt (Konferencja z długim programem),
   // więc podgląd dopasowuje się do zmierzonej wysokości układu.
@@ -67,7 +75,9 @@ export function PreviewPane({ posterRef, Component, data, scheme, accent, lang, 
       >
         <div className="absolute inset-0 flex items-center justify-center">
           <PosterEditContext.Provider value={edit}>
-            <PosterPreview posterRef={posterRef} Component={Component} data={data} scheme={scheme} accent={accent} lang={lang} shape={exporter.shape} size={size} layoutHeight={layoutHeight} onLayoutHeight={setLayoutHeight} />
+            <PeerTextsContext.Provider value={peers}>
+              <PosterPreview posterRef={posterRef} Component={Component} data={data} scheme={scheme} accent={accent} lang={lang} shape={exporter.shape} size={size} layoutHeight={layoutHeight} onLayoutHeight={setLayoutHeight} />
+            </PeerTextsContext.Provider>
           </PosterEditContext.Provider>
         </div>
         {notice && !exporter.note && (
@@ -89,6 +99,7 @@ export function PreviewPane({ posterRef, Component, data, scheme, accent, lang, 
           </p>
         )}
       </div>
+      {footer}
     </section>
   )
 }

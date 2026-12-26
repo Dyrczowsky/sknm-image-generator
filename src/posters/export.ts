@@ -150,9 +150,8 @@ async function canvasToPdfBlob(canvas: HTMLCanvasElement, paper: PaperSize, orie
 
 // Stały rozmiar (baner): PNG z układu danego kształtu, rasteryzowany wprost
 // do rozmiaru formatu.
-async function downloadFixed(node: HTMLElement, basename: string, shape: PosterShape, size: Size) {
-  const canvas = await rasterise(node, shape, size)
-  saveBlob(await canvasToPngBlob(canvas), `${basename}.png`)
+async function renderFixed(node: HTMLElement, shape: PosterShape, size: Size): Promise<Blob> {
+  return canvasToPngBlob(await rasterise(node, shape, size))
 }
 
 // Social (kwadrat/story): PNG z układu kwadratowego; format wyższy niż kwadrat
@@ -176,22 +175,35 @@ export function renderSocialPng(node: HTMLElement, formatKey: 'square' | 'story'
 
 // Papier: PNG albo PDF w rozmiarze strony, przez drabinkę dpi. Zwraca
 // rozdzielczość, która faktycznie się udała.
-async function downloadPrint(node: HTMLElement, basename: string, paper: PaperSize, { orientation, fileType }: DownloadOptions): Promise<number> {
+async function renderPrint(node: HTMLElement, paper: PaperSize, { orientation, fileType }: DownloadOptions): Promise<RenderedPoster> {
   const { dpi, result: blob } = await withDpiLadder(DPI_LADDER, async (attemptDpi) => {
     const canvas = await rasterise(node, orientation, pixelSize(paper, orientation, attemptDpi))
     return fileType === 'pdf' ? canvasToPdfBlob(canvas, paper, orientation) : canvasToPngBlob(canvas)
   })
-  saveBlob(blob, `${basename}.${fileType}`)
-  return dpi
+  return { blob, extension: fileType, dpi }
 }
 
-// Pobiera plakat w wybranym formacie. `orientation`/`fileType` dotyczą tylko
-// formatów papierowych - tylko dla nich wynik niesie `dpi`.
-export async function downloadPoster(node: HTMLElement, basename: string, opts: DownloadOptions): Promise<{ dpi?: number }> {
-  const format = EXPORT_FORMATS[opts.formatKey] ?? EXPORT_FORMATS.square
-  if (format.paper) return { dpi: await downloadPrint(node, basename, format.paper, opts) }
+export interface RenderedPoster {
+  blob: Blob
+  extension: FileType
+  dpi?: number
+}
 
-  if (opts.shape !== 'story' && format.shape) await downloadFixed(node, basename, format.shape, format)
-  else saveBlob(await renderSocial(node, opts.shape === 'story' ? 'story' : 'square', format), `${basename}.png`)
-  return {}
+// Plik plakatu w wybranym formacie. `orientation`/`fileType` dotyczą tylko
+// formatów papierowych - tylko dla nich wynik niesie `dpi`.
+export async function renderPoster(node: HTMLElement, opts: DownloadOptions): Promise<RenderedPoster> {
+  const format = EXPORT_FORMATS[opts.formatKey] ?? EXPORT_FORMATS.square
+  if (format.paper) return renderPrint(node, format.paper, opts)
+  const blob =
+    opts.shape !== 'story' && format.shape
+      ? await renderFixed(node, format.shape, format)
+      : await renderSocial(node, opts.shape === 'story' ? 'story' : 'square', format)
+  return { blob, extension: 'png' }
+}
+
+// Pobiera plakat jako jeden plik.
+export async function downloadPoster(node: HTMLElement, basename: string, opts: DownloadOptions): Promise<{ dpi?: number }> {
+  const { blob, extension, dpi } = await renderPoster(node, opts)
+  saveBlob(blob, `${basename}.${extension}`)
+  return { dpi }
 }
