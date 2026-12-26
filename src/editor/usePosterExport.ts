@@ -5,7 +5,7 @@ import { downloadPoster, renderPoster, saveBlob } from '../posters/export'
 import { buildZip } from '../utils/zip'
 import type { ZipEntry } from '../utils/zip'
 import { printPosterPdf } from '../posters/printPdf'
-import { DEFAULT_EXPORT_SETTINGS, DEFAULT_FORMAT, EXPORT_FORMATS, formatsFor, isPrintFormat, normalizeExportSettings, outputSize, shapeFor } from '../posters/formats'
+import { DEFAULT_EXPORT_SETTINGS, DEFAULT_FORMAT, formatsFor, isPrintFormat, normalizeExportSettings, shapeFor } from '../posters/formats'
 import type { ExportSettings } from '../posters/formats'
 
 const FULL_PRINT_DPI = 300
@@ -29,7 +29,7 @@ export function seriesBasename(title: string): string {
 // Ustawienia eksportu i sam eksport. Ustawienia (`settings`) są częścią
 // snapshotu: kopia robocza zapisuje je razem z resztą stanu i przywraca przez
 // `applySettings`. Sesyjne są tylko `exporting` i `note`.
-export function usePosterExport(tallStory = false, exportScale = 1) {
+export function usePosterExport(tallStory = false) {
   // Zakładka wyboru szablonu: grafika social/druk albo baner.
   const [medium, setMedium] = useState<Medium>(DEFAULT_EXPORT_SETTINGS.medium)
   const [format, setFormat] = useState(DEFAULT_EXPORT_SETTINGS.format)
@@ -83,7 +83,7 @@ export function usePosterExport(tallStory = false, exportScale = 1) {
       setNote(null)
     })
     try {
-      const { dpi } = await downloadPoster(node, fileBasename(title), { formatKey: format, orientation, fileType, shape, scale: exportScale })
+      const { dpi } = await downloadPoster(node, fileBasename(title), { formatKey: format, orientation, fileType, shape })
       const notes = [dpi !== undefined && dpi < FULL_PRINT_DPI && `Zapisano w ${dpi} dpi — przeglądarka nie obsłużyła ${FULL_PRINT_DPI} dpi.`]
       try {
         await onSaved?.()
@@ -101,7 +101,7 @@ export function usePosterExport(tallStory = false, exportScale = 1) {
   // Seria w jednym ZIP-ie. `show(i)` synchronicznie rysuje grafikę `i` w żywym
   // podglądzie i oddaje jego węzeł oraz kształt (plansza może mieć inny) - każdy plik powstaje więc tą samą drogą co
   // pojedynczy. Nieudana grafika nie zabiera pozostałych.
-  const downloadSeries = async (total: number, show: (index: number) => { node: HTMLElement | null; shape: PosterShape; scale?: number }, title: string, onSaved?: () => Promise<void>) => {
+  const downloadSeries = async (total: number, show: (index: number) => { node: HTMLElement | null; shape: PosterShape }, title: string, onSaved?: () => Promise<void>) => {
     if (exporting) return
     flushSync(() => {
       setExporting(true)
@@ -115,12 +115,12 @@ export function usePosterExport(tallStory = false, exportScale = 1) {
     try {
       for (let i = 0; i < total; i++) {
         try {
-          const { node, shape, scale } = show(i)
+          const { node, shape } = show(i)
           if (!node) throw new Error('brak węzła plakatu')
           // Plansza montuje inny szablon: jego fonty i logotypy muszą dojść,
           // zanim plakat zmierzy tekst i trafi do pliku.
           await posterReady(node)
-          const { blob, extension, dpi } = await renderPoster(node, { formatKey: format, orientation, fileType, shape, scale })
+          const { blob, extension, dpi } = await renderPoster(node, { formatKey: format, orientation, fileType, shape })
           if (dpi !== undefined && dpi < FULL_PRINT_DPI) lowDpi = Math.min(lowDpi ?? dpi, dpi)
           entries.push({ name: `${base}-${String(i + 1).padStart(2, '0')}.${extension}`, data: new Uint8Array(await blob.arrayBuffer()) })
         } catch {
@@ -181,8 +181,6 @@ export function usePosterExport(tallStory = false, exportScale = 1) {
     fileType,
     setFileType: setPrintFileType,
     shape,
-    // Rozmiar pliku, gdy layout eksportuje się większy niż nazwa formatu.
-    enlargedSize: exportScale > 1 && medium === 'social' ? outputSize(EXPORT_FORMATS[format], exportScale) : undefined,
     exporting,
     progress,
     note,

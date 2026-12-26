@@ -18,9 +18,6 @@ import {
   setFieldVisible,
   setListItemField,
   setPhotoPosition,
-  setScaleLinked,
-  setTextScale,
-  setTitleScale,
   textFieldsOf,
 } from './formState'
 import { MAX_GRAPHICS } from '../posters/theme'
@@ -111,25 +108,6 @@ describe('listy', () => {
     expect(moveListItem('agenda', 2, 0)(form).lists.agenda.map((i) => i.title)).toEqual(['c', 'a', 'b'])
     expect(moveListItem('agenda', 0, 3)(form)).toBe(form)
     expect(moveListItem('agenda', -1, 0)(form)).toBe(form)
-  })
-})
-
-describe('suwaki rozmiaru', () => {
-  it('spięte: każdy suwak ustawia oba', () => {
-    expect(setTitleScale(1.2)(EMPTY_FORM)).toMatchObject({ titleScale: 1.2, textScale: 1.2 })
-    expect(setTextScale(0.8)(EMPTY_FORM)).toMatchObject({ titleScale: 0.8, textScale: 0.8 })
-  })
-
-  it('rozpięte: suwaki są niezależne', () => {
-    const loose = setScaleLinked(false)(EMPTY_FORM)
-    expect(setTitleScale(1.2)(loose)).toMatchObject({ titleScale: 1.2, textScale: 1 })
-    expect(setTextScale(0.8)(loose)).toMatchObject({ titleScale: 1, textScale: 0.8 })
-  })
-
-  it('zapięcie spinacza równa tekst do tytułu', () => {
-    const apart = { ...EMPTY_FORM, scaleLinked: false, titleScale: 1.3, textScale: 0.7 }
-    expect(setScaleLinked(true)(apart)).toMatchObject({ scaleLinked: true, titleScale: 1.3, textScale: 1.3 })
-    expect(setScaleLinked(false)({ ...apart, scaleLinked: true })).toMatchObject({ titleScale: 1.3, textScale: 0.7 })
   })
 })
 

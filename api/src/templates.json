@@ -88,9 +88,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -179,9 +177,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -268,8 +264,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "fillAgenda"
       ]
     },
@@ -350,9 +344,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -428,8 +420,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "wideSubtitle"
       ]
     },
@@ -525,9 +515,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -593,8 +581,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "wideSubtitle"
       ]
     },
@@ -661,9 +647,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -739,9 +723,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -824,8 +806,6 @@
         "showPkLogo",
         "pkLogo",
         "showSknmLogo",
-        "titleScale",
-        "textScale",
         "ciekawostkaLayout"
       ]
     },
@@ -893,9 +873,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     },
     {
@@ -945,9 +923,7 @@
         "qrUrl",
         "showPkLogo",
         "pkLogo",
-        "showSknmLogo",
-        "titleScale",
-        "textScale"
+        "showSknmLogo"
       ]
     }
   ]

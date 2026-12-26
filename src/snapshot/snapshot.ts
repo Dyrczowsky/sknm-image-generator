@@ -57,9 +57,6 @@ export type ParseResult =
   | { ok: true; snapshot: EditorSnapshot }
   | { ok: false; reason: 'newer' | 'unknownLayout' | 'invalid' }
 
-// Zakres suwaków rozmiaru - ten sam co w forms/ScaleSlider.tsx (70%-130%).
-const MIN_SCALE = 0.7
-const MAX_SCALE = 1.3
 // Kadr zdjęcia w procentach; nowe zdjęcie zaczyna na środku (patrz `addPhoto`).
 const PHOTO_CENTER = 50
 
@@ -250,9 +247,6 @@ function parseForm(raw: unknown): SnapshotForm {
     qrPlacement: source.qrPlacement === 'inline' ? 'inline' : 'above',
     photos: parseRecordOfLists(source.photos, parsePhoto),
     lists: parseRecordOfLists(source.lists, parseListItem),
-    titleScale: numberOr(source.titleScale, EMPTY_FORM.titleScale, MIN_SCALE, MAX_SCALE),
-    textScale: numberOr(source.textScale, EMPTY_FORM.textScale, MIN_SCALE, MAX_SCALE),
-    scaleLinked: flagOr(source.scaleLinked, EMPTY_FORM.scaleLinked),
     fillAgenda: flagOr(source.fillAgenda, EMPTY_FORM.fillAgenda),
     wideSubtitle: flagOr(source.wideSubtitle, EMPTY_FORM.wideSubtitle),
     ciekawostkaLayout: source.ciekawostkaLayout === 'panorama' || source.ciekawostkaLayout === 'archiwum' ? source.ciekawostkaLayout : 'zdjecie',
@@ -311,8 +305,8 @@ export function assetRefsOf(snapshot: EditorSnapshot): string[] {
 const hasText = (value: string): boolean => toPlain(value).trim().length > 0
 
 // Czy użytkownik nie wpisał nic, czego szkoda byłoby stracić: żadnego tekstu,
-// obrazu, wpisu listy ani kodu QR. Szablon, kolory, język, widoczność pól,
-// suwaki i ustawienia eksportu się nie liczą - odtwarza się je jednym kliknięciem.
+// obrazu, wpisu listy ani kodu QR. Szablon, kolory, język, widoczność pól
+// i ustawienia eksportu się nie liczą - odtwarza się je jednym kliknięciem.
 export function isBlank(snapshot: EditorSnapshot): boolean {
   const { form } = snapshot
   if (FORM_TEXT_FIELDS.some((name) => hasText(form[name]))) return false
@@ -343,7 +337,7 @@ function legacySnapshot(
 }
 
 // Wpis historii sprzed snapshotów: sześć pól tekstowych, layout i kolory.
-// Reszty (grafik, list, suwaków, ustawień eksportu) nigdy nie zapisano.
+// Reszty (grafik, list, ustawień eksportu) nigdy nie zapisano.
 export function snapshotFromLegacyHistory(entry: HistoryEntry, lang: PosterLang): EditorSnapshot {
   return legacySnapshot(entry.poster_key, entry.color_scheme, lang, textFieldsOf(entry))
 }

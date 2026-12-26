@@ -19,8 +19,8 @@ export interface EditorPanelProps extends FormProps {
 }
 
 // Zakładka „Treść": pola tekstowe layoutu, program (Konferencja), zdjęcia
-// i kod QR. Komponent `Form` z rejestru to tylko tę część - rozmiar tekstu
-// i logotypy renderuje `LookPanel`.
+// i kod QR. Komponent `Form` z rejestru to tylko tę część -
+// logotypy renderuje `LookPanel`.
 export function ContentPanel({ poster, banner, lang, value, onChange }: EditorPanelProps) {
   if (!poster) return null
   // Baner ma wspólny, krótki formularz - pola tylko plakatu zostają w stanie
@@ -30,8 +30,7 @@ export function ContentPanel({ poster, banner, lang, value, onChange }: EditorPa
   return <LayoutForm value={value} onChange={onChange} />
 }
 
-// Zakładka „Wygląd": rozmiar tekstu (dwa suwaki ze spięciem), logo PK
-// i logotypy stopki. Taka sama dla każdego layoutu i dla banera.
+// Zakładka „Wygląd": logo PK i logotypy stopki. Taka sama dla każdego layoutu i dla banera.
 export function LookPanel({ poster, value, onChange }: EditorPanelProps) {
   if (!poster) return null
   return <LookFields value={value} onChange={onChange} />

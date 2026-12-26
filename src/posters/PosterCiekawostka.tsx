@@ -16,12 +16,13 @@ import { PhotoGallery } from './PhotoGallery'
 import { toPlain } from '../richText'
 
 // Ostrzeżenie w edytorze, gdy opis nie mieści się nawet po zmniejszeniu.
-const BODY_NOTICE = 'Opis nie mieści się — skróć tekst albo zmniejsz rozmiar tytułu lub tekstu.'
+const BODY_NOTICE = 'Opis nie mieści się — skróć opis albo tytuł.'
 
-// Najmniejszy font opisu (px) przy dopasowaniu - próg czytelności, niezależny
-// od suwaka „Rozmiar tekstu”.
+// Najmniejszy font opisu (px) przy dopasowaniu - próg czytelności.
 const BODY_FLOOR_PX = 22
 const BODY_FLOOR_PX_STORY = 26
+// Dłuższy tytuł zmniejsza font zamiast zabierać miejsce opisowi.
+const TITLE_LINES = 4
 
 // Wspólne, gotowe elementy plakatu - każdy układ tylko je rozstawia (i podaje
 // rozmiary zależne od kształtu), zamiast powielać pola.
@@ -32,9 +33,9 @@ interface CiekawostkaParts {
   sygnet: SygnetName | undefined
   // Etykieta z trójkątem („CZY WIESZ, ŻE…”).
   kicker: ReactNode
-  // Pytanie-tytuł w rozmiarze bazowym `size` (mnożonym przez suwak tytułu).
+  // Pytanie-tytuł: od `size` w dół, aż zmieści się w TITLE_LINES wierszach.
   title: (size: number) => ReactNode
-  // Opis w pudełku, które samo zmniejsza font: od `size` × suwak do progu
+  // Opis w pudełku, które samo zmniejsza font: od `size` do progu
   // czytelności (22 px, w Story 26 px).
   body: (size: number) => ReactNode
   footer: ReactNode
@@ -49,7 +50,7 @@ interface CiekawostkaParts {
 
 // CIEKAWOSTKA — „Czy wiesz, że…?”: zdjęcie, pytanie i akapit historii.
 export function PosterCiekawostka({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('ciekawostka', scheme, accent)
   const { shape, width, height } = usePosterShape()
   const story = shape === 'story'
@@ -73,28 +74,30 @@ export function PosterCiekawostka({ data, scheme, accent, lang = 'pl' }: PosterP
     header: (
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24, flex: '0 0 auto' }}>
         {kicker}
-        <Sygnet name={sygnet} width={story ? 132 : 104} />
+        <Sygnet name={sygnet} />
       </div>
     ),
     title: (size) => (
-      <PosterText
-        path="title"
-        value={raw.title}
-        fallback={PLACEHOLDERS.ciekawostkaTitle}
-        multiline
-        label="Tytuł"
-        style={{ fontSize: size * titleScale, fontWeight: 800, lineHeight: leading(1, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
-      />
+      <PosterAutoFit min={posterFitMin(36, size)} style={{ flex: '0 0 auto', maxHeight: Math.ceil(size * leading(1) * TITLE_LINES) }}>
+        <PosterText
+          path="title"
+          value={raw.title}
+          fallback={PLACEHOLDERS.ciekawostkaTitle}
+          multiline
+          label="Tytuł"
+          style={{ fontSize: posterFit(size), fontWeight: 800, lineHeight: leading(1), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+        />
+      </PosterAutoFit>
     ),
     body: (size) => (
-      <PosterAutoFit min={posterFitMin(bodyFloor, size * textScale)} notice={BODY_NOTICE} style={{ flex: 1, minHeight: 0 }}>
+      <PosterAutoFit min={posterFitMin(bodyFloor, size)} notice={BODY_NOTICE} style={{ flex: 1, minHeight: 0 }}>
         <PosterText
           path="body"
           value={raw.body}
           fallback={PLACEHOLDERS.ciekawostkaBody}
           multiline
           label="Opis"
-          style={{ fontSize: posterFit(size * textScale), fontWeight: 500, lineHeight: leading(1.45, textScale), color: 'var(--muted-text)', whiteSpace: 'pre-wrap', ...fx('body') }}
+          style={{ fontSize: posterFit(size), fontWeight: 500, lineHeight: leading(1.45), color: 'var(--muted-text)', whiteSpace: 'pre-wrap', ...fx('body') }}
         />
       </PosterAutoFit>
     ),
@@ -145,7 +148,7 @@ export function PosterCiekawostka({ data, scheme, accent, lang = 'pl' }: PosterP
 // złota linia, etykieta, pytanie, opis i stopka. Druk (pion/poziom) to ten sam
 // układ ze zdjęciem proporcjonalnym do wysokości ramki.
 // Zdjęcie ustępuje pierwsze: gdy tekst (dłuższy tytuł, kod QR nad stopką,
-// większy suwak) potrzebuje miejsca, zdjęcie maleje do `photoMin`, a dopiero
+// wiersze tytułu) potrzebuje miejsca, zdjęcie maleje do `photoMin`, a dopiero
 // potem opis zmniejsza font. Krótki tekst - zdjęcie trochę rośnie.
 function LayoutZdjecie({ story, width, height, sygnet, kicker, title, body, footer, photo }: CiekawostkaParts) {
   const photoH = story ? 900 : Math.round((height * 540) / 1080)

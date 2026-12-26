@@ -23,7 +23,7 @@ interface PosterFormProps extends FormProps {
 }
 
 // Treść layoutu (zakładka „Treść"): grupy „Teksty", własne grupy layoutu,
-// „Zdjęcia" (gdy layout je ma) i „Kod QR". Rozmiar tekstu i logotypy są
+// „Zdjęcia" (gdy layout je ma) i „Kod QR". Logotypy są
 // w zakładce „Wygląd" (`LookFields`). Formularz layoutu (FormWyklad, FormGosc,
 // ...) podaje tylko swoją listę pól.
 export function PosterForm({ value, onChange, fields, photoLabel, photoMax, wideSubtitle, qrInlineOnly = false, children }: PosterFormProps) {

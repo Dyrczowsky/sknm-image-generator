@@ -55,7 +55,7 @@ export const PHOTO_LABELS: Record<string, string> = {
   fotorelacja: FOTORELACJA_PHOTO_LABEL,
 }
 
-const COMMON_OPTIONS = ['qrUrl', 'showPkLogo', 'pkLogo', 'showSknmLogo', 'titleScale', 'textScale']
+const COMMON_OPTIONS = ['qrUrl', 'showPkLogo', 'pkLogo', 'showSknmLogo']
 const EXTRA_OPTIONS: Record<string, string[]> = {
   gala: ['wideSubtitle'],
   data: ['wideSubtitle'],

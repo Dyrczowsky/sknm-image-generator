@@ -7,6 +7,8 @@ import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
 import { fontMono, leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { KonferencjaAgenda } from './KonferencjaAgenda'
@@ -24,7 +26,7 @@ const DEFAULT_AGENDA: ListItem[] = [
 const NOWRAP_FLOOR = 0.6
 
 export function PosterKonferencja({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, logoSlots, qrUrl, qrSide, lists, hidden, fx, titleScale, fillAgenda } = withPlaceholders(data)
+  const { raw, event_date, logoSlots, qrUrl, qrSide, lists, hidden, fx, fillAgenda } = withPlaceholders(data)
   const agenda = lists.agenda?.length ? lists.agenda : DEFAULT_AGENDA
   const { cssVars, sygnet, logoVariant } = resolveScheme('konferencja', scheme, accent)
   // W pionie wiersze programu dostają więcej oddechu, żeby krótka lista nie
@@ -38,14 +40,16 @@ export function PosterKonferencja({ data, scheme, accent, lang = 'pl' }: PosterP
       <div style={{ background: 'var(--panel)', color: 'var(--panel-text)', padding: '56px 72px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Badge color="var(--header-badge)" style={fx('badge')} field={{ path: 'badge', value: raw.badge, fallback: DEFAULT_BADGE.seminarium[lang], label: 'Etykieta nagłówka' }} />
-          <PosterText
-            path="title"
-            value={raw.title}
-            fallback={PLACEHOLDERS.title}
-            multiline
-            label="Tytuł"
-            style={{ fontSize: 76 * titleScale, fontWeight: 800, lineHeight: leading(1, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
-          />
+          <PosterAutoFit min={posterFitMin(40, 76)} style={{ maxHeight: 280 }}>
+            <PosterText
+              path="title"
+              value={raw.title}
+              fallback={PLACEHOLDERS.title}
+              multiline
+              label="Tytuł"
+              style={{ fontSize: posterFit(76), fontWeight: 800, lineHeight: leading(1), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+            />
+          </PosterAutoFit>
           <div style={{ fontSize: 28, fontWeight: 600 }}>
             <span style={fx('event_date')}>{formatFullDate(event_date, lang)}</span>
             {!hidden('event_date') && !hidden('location') && <span>{' · '}</span>}

@@ -1,11 +1,13 @@
 // Rozmiar fontu, który zmniejsza PosterAutoFit: `fontSize: posterFit(30)`.
-export function posterFit(px: number): string {
-  return `calc(${px}px * var(--fit, 1))`
+// `floorPx` - tekst drugorzędny, który ma się zatrzymać na progu czytelności,
+// gdy tytuł obok maleje dalej.
+export function posterFit(px: number, floorPx?: number): string {
+  const size = `calc(${px}px * var(--fit, 1))`
+  return floorPx === undefined ? size : `max(${floorPx}px, ${size})`
 }
 
 // Mnożnik `min` dla PosterAutoFit z najmniejszego rozmiaru w px: font `px`
-// (już razem z suwakiem) zmniejsza się najwyżej do `floorPx`. Gdy font jest
-// mniejszy od progu (suwak w dół), nie zmniejsza się wcale (1).
+// zmniejsza się najwyżej do `floorPx`.
 export function posterFitMin(floorPx: number, px: number): number {
   return px > 0 ? Math.min(1, floorPx / px) : 1
 }

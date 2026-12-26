@@ -134,21 +134,11 @@ describe('ContentPanel (Treść)', () => {
 })
 
 describe('LookPanel (Wygląd)', () => {
-  it('nagłówki: Rozmiar tekstu, Logotypy - dla każdego layoutu i banera', () => {
+  it('nagłówek Logotypy - dla każdego layoutu i banera', () => {
     for (const key of ['wyklad', 'gosc', 'konferencja', 'komunikat'] as const) {
-      expect(headings(look(key))).toEqual(['Rozmiar tekstu', 'Logotypy'])
-      expect(headings(look(key, form(), true))).toEqual(['Rozmiar tekstu', 'Logotypy'])
+      expect(headings(look(key))).toEqual(['Logotypy'])
+      expect(headings(look(key, form(), true))).toEqual(['Logotypy'])
     }
-  })
-
-  it('dwa suwaki z etykietami <label for> i przełącznik „Przesuwaj razem"', () => {
-    const html = look('wyklad', form({ scaleLinked: true, titleScale: 1.2 }))
-    const ranges = [...html.matchAll(/<input[^>]*type="range"[^>]*>/g)].map((m) => m[0])
-    expect(ranges).toHaveLength(2)
-    for (const tag of ranges) expect(html).toContain(`<label for="${attr(tag, 'id')}"`)
-    expect(ranges[0]).toContain('value="120"')
-    expect(html).toContain('>120%<')
-    expect(html.match(/<button[^>]*aria-pressed="true"[^>]*>(?:<svg.*?<\/svg>)Przesuwaj razem/)).not.toBeNull()
   })
 
   it('logo PK: przełącznik ze stałą nazwą i stanem w aria-pressed', () => {

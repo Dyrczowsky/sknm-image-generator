@@ -4,7 +4,7 @@ import { formatFullDate } from '../utils/formatDate'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { STORY_SAFE_BOTTOM, isPrintShape, usePosterShape } from './shape'
-import { PRINT_LOGO_SCALE, TITLE_TRACKING, leading } from './theme'
+import { LOGO_HEIGHT, LOGO_SQUEEZE_HEIGHT, PRINT_LOGO_SCALE, TITLE_TRACKING, leading } from './theme'
 import { InfoLine } from './blocks/InfoLine'
 import { LogoSlots } from './blocks/LogoSlots'
 import type { LogoSlotSource } from './blocks/LogoSlots'
@@ -30,15 +30,11 @@ const LINE_FLOOR_PX = 20
 // Szerokość, której logotypy nigdy nie zabierają linii z datą i miejscem.
 const LINE_MIN_W = 300
 
-// Sygnet, logotypy i kod QR mają wspólną wysokość. Uczelnia wymaga co najmniej 64 px
-// logo PK w pliku: MARK_PX spełnia to wprost, a MARK_MIN_PX dzięki eksportowi
-// ×2 (`exportScale` w rejestrze).
-const MARK_PX = 64
-const MARK_MIN_PX = 32
+// Sygnet, logotypy i kod QR mają wspólną wysokość LOGO_HEIGHT.
 const MARK_CLEAR = 9
 const SYGNET_RATIO = 1213 / 1050
 
-const TITLE_NOTICE = 'Tytuł nie mieści się na pasku — skróć go albo zmniejsz rozmiar tytułu.'
+const TITLE_NOTICE = 'Tytuł nie mieści się na pasku — skróć go.'
 const LINE_NOTICE = 'Data i miejsce nie mieszczą się na pasku — skróć nazwę miejsca.'
 
 const slotKey = (slot: LogoSlotSource) => (typeof slot === 'string' ? slot : 'pk' in slot ? `pk:${slot.pk}` : 'sknm')
@@ -46,12 +42,12 @@ const slotKey = (slot: LogoSlotSource) => (typeof slot === 'string' ? slot : 'pk
 // FOTORELACJA — jedno duże zdjęcie w ramce i pas o stałej wysokości: tytuł,
 // a pod nim data z miejscem i znaki. Długi tekst maleje, pas nie rośnie.
 export function PosterFotorelacja({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, logoSlots, qrUrl, qrSide, photos, hidden, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, logoSlots, qrUrl, qrSide, photos, hidden, fx } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('fotorelacja', scheme, accent)
   const { shape, width } = usePosterShape()
   const story = shape === 'story'
   const k = isPrintShape(shape) ? PRINT_LOGO_SCALE : 1
-  const rowHeight = MARK_PX * k
+  const rowHeight = LOGO_HEIGHT * k
 
   // Proporcje logotypów po wczytaniu, pod adresem grafiki.
   const [ratios, setRatios] = useState<Record<string, number>>({})
@@ -59,7 +55,7 @@ export function PosterFotorelacja({ data, scheme, accent, lang = 'pl' }: PosterP
   const showLine = !hidden('event_date') || !hidden('location')
   const markHeight = fitLogoHeight({
     wanted: rowHeight,
-    min: MARK_MIN_PX * k,
+    min: LOGO_SQUEEZE_HEIGHT * k,
     avail: width - 2 * PAD_X - (showLine ? LINE_MIN_W : 0) - (hasQr ? rowHeight + 2 * MARK_CLEAR : 0),
     ratios: [SYGNET_RATIO, ...logoSlots.map((slot) => ratios[slotKey(slot)])],
     qrInRow: false,
@@ -81,27 +77,27 @@ export function PosterFotorelacja({ data, scheme, accent, lang = 'pl' }: PosterP
           ...(story ? { position: 'absolute', left: 0, right: 0, bottom: STORY_SAFE_BOTTOM } : { margin: `0 -${FRAME}px` }),
         }}
       >
-        <PosterAutoFit style={{ maxHeight: TITLE_BOX }} min={posterFitMin(TITLE_FLOOR_PX, TITLE_PX * titleScale)} notice={TITLE_NOTICE}>
+        <PosterAutoFit style={{ maxHeight: TITLE_BOX }} min={posterFitMin(TITLE_FLOOR_PX, TITLE_PX)} notice={TITLE_NOTICE}>
           <PosterText
             path="title"
             value={raw.title}
             fallback={PLACEHOLDERS.title}
             multiline
             label="Tytuł"
-            style={{ fontSize: posterFit(TITLE_PX * titleScale), fontWeight: 800, lineHeight: leading(1, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', textWrap: 'balance', ...fx('title') }}
+            style={{ fontSize: posterFit(TITLE_PX), fontWeight: 800, lineHeight: leading(1), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', textWrap: 'balance', ...fx('title') }}
           />
         </PosterAutoFit>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 * MARK_CLEAR, height: rowHeight }}>
           <div data-footer-lead style={{ flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex', alignItems: 'center', gap: 2 * MARK_CLEAR }}>
             {hasQr && qrSide === 'left' && <div data-qr-inline="left">{qr}</div>}
-            <PosterAutoFit style={{ flex: '1 1 0', minWidth: 0, maxHeight: '100%' }} min={posterFitMin(LINE_FLOOR_PX, LINE_PX * textScale)} notice={LINE_NOTICE}>
+            <PosterAutoFit style={{ flex: '1 1 0', minWidth: 0, maxHeight: '100%' }} min={posterFitMin(LINE_FLOOR_PX, LINE_PX)} notice={LINE_NOTICE}>
               <InfoLine
                 parts={[
                   { text: formatFullDate(event_date, lang), hidden: hidden('event_date') },
                   { field: { path: 'location', value: raw.location, fallback: PLACEHOLDERS.location, label: 'Lokalizacja' }, hidden: hidden('location') },
                 ]}
-                style={{ fontSize: posterFit(LINE_PX * textScale), fontWeight: 500, lineHeight: 1.2, color: 'var(--muted-text)' }}
+                style={{ fontSize: posterFit(LINE_PX), fontWeight: 500, lineHeight: 1.2, color: 'var(--muted-text)' }}
               />
             </PosterAutoFit>
           </div>

@@ -197,7 +197,7 @@ export function FormPlakatNaukowy(props: FormProps) {
     <div className={PANEL_STACK}>
       {overflow && (
         <p role="alert" className="m-0 rounded-lg bg-danger-soft px-3 py-2 text-[0.8125rem] leading-snug text-danger">
-          Treść nie mieści się w 3 kolumnach — skróć bloki albo zmniejsz rozmiar tekstu w zakładce „Wygląd”.
+          Treść nie mieści się w 3 kolumnach — skróć bloki.
         </p>
       )}
       <BlocksField {...props} />

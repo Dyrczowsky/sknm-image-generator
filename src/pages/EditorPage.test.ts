@@ -62,7 +62,7 @@ describe('EditorPage', () => {
     expect(primary.filter((cls) => cls.includes('max-[900px]:hidden'))).toHaveLength(1)
     const bottomBar = html.slice(html.lastIndexOf('sticky bottom-0'))
     expect(openingTag(html, '<div class="sticky bottom-0')).toContain('min-[900px]:hidden')
-    expect(bottomBar).toContain('Kwadrat · 1080×1080')
+    expect(bottomBar).toContain('Kwadrat · 2160×2160')
     expect(bottomBar).toMatch(/Pobierz/)
   })
 

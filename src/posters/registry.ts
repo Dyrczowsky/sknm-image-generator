@@ -54,10 +54,9 @@ import type { RegistryEntry } from '../types'
 //   `bannerAgenda` - baner ma program (`FormBanner` pokaże listę punktów).
 //   `storyShape` - layout ma własny wysoki układ Story 1080×1920 (kształt
 //   `story`), zamiast kwadratu z dostawką tła.
-//   `exportScale` - ile razy większy od formatu jest pobierany plik social.
 // - `Form` - treść layoutu (zakładka „Treść"): lista pól na wspólnym `PosterForm`
 //   (patrz src/forms/), renderowana przez `ContentPanel` po wybraniu danego layoutu.
-//   To NIE cały formularz: rozmiar tekstu i logotypy są wspólne dla wszystkich
+//   To NIE cały formularz: logotypy są wspólne dla wszystkich
 //   layoutów i rysuje je zakładka „Wygląd" (`LookFields`), a w trybie „Baner"
 //   zamiast `Form` renderuje się wspólny `FormBanner`. Dane formularza
 //   (editor/useEditor.ts) są globalne i przeżywają zmianę layoutu - zmienia się
@@ -82,7 +81,7 @@ export const posterRegistry: Record<string, RegistryEntry> = {
   ciekawostka: { name: 'Ciekawostka', Component: PosterCiekawostka, Banner: BannerCiekawostka, bannerPhoto: true, storyShape: true, Form: FormCiekawostka },
   // Baner Gali - baner niesie nazwę koła, nie dane osoby.
   absolwent: { name: 'Absolwent – jubileusz', Component: PosterAbsolwent, Banner: BannerGala, Form: FormAbsolwent },
-  fotorelacja: { name: 'Fotorelacja', Component: PosterFotorelacja, Banner: BannerFotorelacja, bannerPhoto: true, storyShape: true, exportScale: 2, Form: FormFotorelacja },
+  fotorelacja: { name: 'Fotorelacja', Component: PosterFotorelacja, Banner: BannerFotorelacja, bannerPhoto: true, storyShape: true, Form: FormFotorelacja },
   // Plakat B2 nie ma własnego banera (to druk) - baner niesie nazwę koła jak Konferencja.
   plakatNaukowy: { name: 'Plakat konferencyjny (B2)', Component: PosterPlakatNaukowy, Banner: BannerKonferencja, Form: FormPlakatNaukowy },
 }

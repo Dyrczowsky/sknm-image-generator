@@ -4,6 +4,7 @@ import {
   DEFAULT_EXPORT_SETTINGS,
   DEFAULT_FORMAT,
   EXPORT_FORMATS,
+  SOCIAL_SCALE,
   formatsFor,
   isPrintFormat,
   normalizeExportSettings,
@@ -25,7 +26,7 @@ describe('formaty eksportu', () => {
     expect(shapeFor('story', 'portrait', true)).toBe('story')
     expect(shapeFor('square', 'portrait', true)).toBe('square')
     expect(shapeFor('a4', 'landscape', true)).toBe('landscape')
-    expect(SHAPE_SIZE.story).toEqual({ width: EXPORT_FORMATS.story.width, height: EXPORT_FORMATS.story.height })
+    expect(SHAPE_SIZE.story).toEqual({ width: (EXPORT_FORMATS.story.width ?? 0) / SOCIAL_SCALE, height: (EXPORT_FORMATS.story.height ?? 0) / SOCIAL_SCALE })
   })
 
   it('klucze i kolejność: social, papier, potem banery', () => {
@@ -158,7 +159,7 @@ describe('formatSummary', () => {
   })
 
   it('pozostałe formaty: pełna etykieta', () => {
-    expect(formatSummary('square', 'portrait', 'png')).toBe('Kwadrat · 1080×1080')
+    expect(formatSummary('square', 'portrait', 'png')).toBe('Kwadrat · 2160×2160')
     expect(formatSummary('fbCover', 'portrait', 'png')).toBe('Facebook · okładka strony · 1640×624')
   })
 

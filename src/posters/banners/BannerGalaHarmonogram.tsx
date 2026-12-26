@@ -8,6 +8,8 @@ import { useBannerLayout, usePosterShape } from '../shape'
 import { fontMono, leading } from '../theme'
 import { Badge } from '../blocks/Badge'
 import { BrandingText } from '../blocks/BrandingText'
+import { PosterAutoFit } from '../blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from '../blocks/posterFit'
 import { PosterFrame } from '../blocks/PosterFrame'
 import { Sygnet } from '../blocks/Sygnet'
 import { KonferencjaAgenda } from '../KonferencjaAgenda'
@@ -40,7 +42,7 @@ const AGENDA_VARS = {
 // GALA z harmonogramem (baner) — kolory i złota linia Gali, po lewej nazwa
 // koła, po prawej program (lista `agenda`, wspólna z Konferencją).
 export function BannerGalaHarmonogram({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, logoSlots, qrUrl, qrSide, lists, titleScale, textScale, fillAgenda } = withPlaceholders(data)
+  const { raw, logoSlots, qrUrl, qrSide, lists, fillAgenda } = withPlaceholders(data)
   const agenda = lists.agenda?.length ? lists.agenda : DEFAULT_AGENDA
   const { cssVars, sygnet, logoVariant } = resolveScheme('gala', scheme, accent)
   const { kx, ky } = usePosterShape()
@@ -54,9 +56,11 @@ export function BannerGalaHarmonogram({ data, scheme, accent, lang = 'pl' }: Pos
       <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 32, position: 'relative', zIndex: 1 }}>
         <div style={{ flex: '0 0 290px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Sygnet name={sygnet} width={SYGNET_W} />
-          <Badge color="var(--gold)" style={{ font: `700 ${18 * textScale}px ${fontMono}`, letterSpacing: '.2em' }}>SKNM</Badge>
-          <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: 34 * titleScale, lineHeight: leading(1.02, titleScale), fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
-          <BannerEventLine data={data} lang={lang} />
+          <Badge color="var(--gold)" style={{ font: `700 ${18}px ${fontMono}`, letterSpacing: '.2em' }}>SKNM</Badge>
+          <PosterAutoFit min={posterFitMin(22, 34)} style={{ flex: '0 1 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: posterFit(34), lineHeight: leading(1.02), fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
+            <BannerEventLine data={data} lang={lang} />
+          </PosterAutoFit>
           <BrandingText lines={[SITE_URL.toUpperCase()]} color="var(--gold)" style={{ fontSize: 16, textAlign: 'left', marginTop: 'auto' }} />
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', ...AGENDA_VARS }}>

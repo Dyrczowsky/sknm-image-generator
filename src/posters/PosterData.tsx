@@ -4,9 +4,12 @@ import { getDay, getMonthShort } from '../utils/formatDate'
 import { BRANDING_EVENT } from './copy'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
+import { usePosterShape } from './shape'
 import { fontMono, leading, TITLE_TRACKING, typography } from './theme'
 import { BrandingText } from './blocks/BrandingText'
 import { InfoLine } from './blocks/InfoLine'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
@@ -17,7 +20,8 @@ const TRIANGLE_COLORS = ['var(--tri1)', 'var(--tri2)', 'var(--tri3)']
 
 // DATA — liczba jako grafika
 export function PosterData({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, hidden, fx, titleScale, textScale, wideSubtitle } = withPlaceholders(data)
+  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, hidden, fx, wideSubtitle } = withPlaceholders(data)
+  const { height } = usePosterShape()
   const { cssVars, sygnet, logoVariant } = resolveScheme('data', scheme, accent)
 
   return (
@@ -46,23 +50,23 @@ export function PosterData({ data, scheme, accent, lang = 'pl' }: PosterProps) {
           style={{ width: 230, height: 230, flex: '0 0 auto', borderRadius: 999 }}
           labelStyle={{ font: `400 18px ${fontMono}` }}
         />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <PosterAutoFit min={posterFitMin(32, 60)} style={{ flex: '1 1 0', minWidth: 0, maxHeight: Math.round(height * 0.25), display: 'flex', flexDirection: 'column', gap: 18 }}>
           <PosterText
             path="title"
             value={raw.title}
             fallback={PLACEHOLDERS.title}
             multiline
             label="Tytuł"
-            style={{ fontSize: 60 * titleScale, fontWeight: 800, lineHeight: leading(1, titleScale), letterSpacing: TITLE_TRACKING, color: 'var(--title)', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+            style={{ fontSize: posterFit(60), fontWeight: 800, lineHeight: leading(1), letterSpacing: TITLE_TRACKING, color: 'var(--title)', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
           />
           <InfoLine
             parts={[{ field: { path: 'subtitle', value: raw.subtitle, multiline: true, label: 'Opis / podtytuł' }, hidden: hidden('subtitle') }]}
-            partsStyle={{ fontSize: typography.body.fontSize * textScale, lineHeight: leading(typography.body.lineHeight, textScale), whiteSpace: 'pre-line' }}
+            partsStyle={{ fontSize: posterFit(typography.body.fontSize, 22), lineHeight: leading(typography.body.lineHeight), whiteSpace: 'pre-line' }}
             secondLine={{ path: 'location', value: raw.location, fallback: PLACEHOLDERS.location, label: 'Lokalizacja' }}
             secondLineHidden={hidden('location')}
             style={{ color: 'var(--muted-text)', maxWidth: wideSubtitle ? undefined : '24ch' }}
           />
-        </div>
+        </PosterAutoFit>
       </div>
 
       <PosterFooter

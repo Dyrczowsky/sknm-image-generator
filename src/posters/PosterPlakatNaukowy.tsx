@@ -1,9 +1,10 @@
 import 'katex/dist/katex.min.css'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { PosterProps } from '../types'
 import { withPlaceholders } from './fallback'
 import { pkLogos } from './logos'
 import { resolveScheme } from './schemes'
+import { usePosterShape } from './shape'
 import { PosterFrame } from './blocks/PosterFrame'
 import { QrSlot } from './blocks/QrSlot'
 import { Sygnet } from './blocks/Sygnet'
@@ -15,9 +16,13 @@ import { Pattern } from './naukowy/Pattern'
 import { SocialIcon } from './naukowy/SocialIcon'
 import { SAMPLE_BLOCKS } from './naukowy/sample'
 
+// Bloki zmniejszają się krokami, aż zmieszczą się w 3 kolumnach.
+const SCALE_STEP = 0.05
+const MIN_SCALE = 0.7
+
 // Pion/poziom: wymiary daje PosterFrame (PosterShapeContext), kolumny CSS wypełniają resztę.
 export function PosterPlakatNaukowy({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { lists, qrUrl, textScale, raw } = withPlaceholders(data)
+  const { lists, qrUrl, raw } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('plakatNaukowy', scheme, accent)
   const stored = lists[BLOCKS_LIST] as Block[] | undefined
   const blocks = stored?.length ? stored : SAMPLE_BLOCKS
@@ -29,16 +34,24 @@ export function PosterPlakatNaukowy({ data, scheme, accent, lang = 'pl' }: Poste
   // Nazwa koła w jednej linii, bez podpisu uczelni pod spodem.
   const clubLine = lang === 'pl' ? 'Studenckie Koło Naukowe Matematyków PK' : 'Student Science Club of Mathematics, Krakow UT'
   const cols = useRef<HTMLDivElement>(null)
+  const { shape } = usePosterShape()
+  // Każda zmiana treści albo kształtu zaczyna dopasowanie od pełnego rozmiaru.
+  const [fit, setFit] = useState({ blocks, shape, scale: 1 })
+  if (fit.blocks !== blocks || fit.shape !== shape) setFit({ blocks, shape, scale: 1 })
 
   useLayoutEffect(() => {
     const el = cols.current
     if (!el) return
-    const measure = () => reportOverflow(el.scrollWidth > el.clientWidth + 1)
+    const measure = () => {
+      const overflowing = el.scrollWidth > el.clientWidth + 1
+      if (overflowing && fit.scale > MIN_SCALE) setFit({ ...fit, scale: Math.max(MIN_SCALE, fit.scale - SCALE_STEP) })
+      else reportOverflow(overflowing)
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [blocks, textScale])
+  }, [fit])
 
   const contacts = CONTACT_FIELDS.filter((f) => contact[f]?.trim())
 
@@ -64,7 +77,7 @@ export function PosterPlakatNaukowy({ data, scheme, accent, lang = 'pl' }: Poste
           <div key={group[0].block.id} style={{ breakInside: group.some(({ block }) => isSplittable(block.type)) ? 'auto' : 'avoid' }}>
             {group.map(({ block: b, index: i }) => (
               <div key={b.id} style={{ marginBottom: b.type === 'heading' ? 8 : 14, padding: b.type === 'heading' ? '0 4px' : '12px 14px', background: b.type === 'heading' ? undefined : 'rgba(255,255,255,.06)', borderRadius: 8, boxSizing: 'border-box', breakInside: isSplittable(b.type) ? 'auto' : 'avoid', breakAfter: b.type === 'heading' ? 'avoid' : 'auto', WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' }}>
-                <BlockView block={b} index={i} scale={textScale} seed={seed} />
+                <BlockView block={b} index={i} scale={fit.scale} seed={seed} />
               </div>
             ))}
           </div>

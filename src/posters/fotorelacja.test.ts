@@ -41,7 +41,7 @@ describe('Fotorelacja', () => {
     expect(form({ photo: [{ src: 'data:image/png;base64,AA', x: 50, y: 50, zoom: 1 }] })).not.toContain('Dodaj kolejne zdjęcie')
   })
 
-  it('rejestr: własny Story i plik ×2', () => {
-    expect(posterRegistry.fotorelacja).toMatchObject({ storyShape: true, bannerPhoto: true, exportScale: 2 })
+  it('rejestr: własny Story', () => {
+    expect(posterRegistry.fotorelacja).toMatchObject({ storyShape: true, bannerPhoto: true })
   })
 })

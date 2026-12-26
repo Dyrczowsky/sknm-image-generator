@@ -11,15 +11,18 @@ export interface PosterAutoFitProps {
   // Najmniejszy mnożnik fontu (domyślnie 0,7).
   min?: number
   // Ostrzeżenie w edytorze, gdy treść nie mieści się nawet przy `min`.
-  notice: string
+  notice?: string
 }
+
+const TEXT_NOTICE = 'Tekst nie mieści się — skróć go.'
 
 // Gdy treść nie mieści się nawet przy minimum, ucinamy ją na granicy wiersza
 // (`clip-path` nie zmienia układu), żeby nad stopką nie wisiał pół-wiersz.
-// Wysokość wiersza bierzemy z pierwszego dziecka (np. akapitu opisu).
+// Wysokość wiersza bierzemy z jedynego dziecka (np. akapitu opisu); blok
+// z kilku pól o różnych wierszach ucina samo pudełko.
 function clipToWholeLines(el: HTMLElement, overflowing: boolean) {
   const child = el.firstElementChild
-  if (!overflowing || !(child instanceof HTMLElement)) {
+  if (!overflowing || el.childElementCount > 1 || !(child instanceof HTMLElement)) {
     el.style.removeProperty('clip-path')
     return
   }
@@ -33,7 +36,7 @@ function clipToWholeLines(el: HTMLElement, overflowing: boolean) {
 
 // Zmniejsza fonty potomków (podane przez `posterFit(px)`), aż treść zmieści
 // się w pudełku. Odpowiednik AutoFit ze slajdów.
-export function PosterAutoFit({ children, style, min = 0.7, notice }: PosterAutoFitProps) {
+export function PosterAutoFit({ children, style, min = 0.7, notice = TEXT_NOTICE }: PosterAutoFitProps) {
   const ref = useRef<HTMLDivElement>(null)
   const { onNotice } = usePosterEdit()
   const latest = useRef({ min, notice, onNotice })
@@ -47,7 +50,8 @@ export function PosterAutoFit({ children, style, min = 0.7, notice }: PosterAuto
     const { min, notice, onNotice } = latest.current
     const result = findFitFactor((factor) => {
       el.style.setProperty('--fit', String(factor))
-      return contentOverflows(el)
+      // `scrollWidth` łapie długie słowo szersze niż kolumna.
+      return contentOverflows(el) || el.scrollWidth > el.clientWidth + 1
     }, min)
     el.style.setProperty('--fit', String(result.factor))
     clipToWholeLines(el, result.overflowing)

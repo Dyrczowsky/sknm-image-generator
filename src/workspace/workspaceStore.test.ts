@@ -10,7 +10,7 @@ const REF = `${'a'.repeat(64)}.png`
 const SNAPSHOT: EditorSnapshot = {
   v: 3, poster_key: 'wyklad', color_scheme: 'czern~zloty', lang: 'en',
   export: { medium: 'social', format: 'a3', orientation: 'landscape', fileType: 'pdf' },
-  form: { ...EMPTY_FORM, series: null, title: 'Wykład', titleScale: 1.2, graphics: [REF], photos: { speaker: [{ asset: REF, x: 10, y: 90 }] } },
+  form: { ...EMPTY_FORM, series: null, title: 'Wykład', graphics: [REF], photos: { speaker: [{ asset: REF, x: 10, y: 90 }] } },
 }
 const BINDING: ProjectBinding = { id: 7, name: 'Wykład', ownerId: 'ola', revision: 3 }
 
@@ -51,13 +51,13 @@ describe('createWorkspaceStore', () => {
   })
 
   it('braki w snapshocie uzupełnia wartościami domyślnymi (przez parseSnapshot)', async () => {
-    const { store } = memory({ snapshot: { v: 1, poster_key: 'gosc', form: { title: 'X', titleScale: 99 } }, project: null, dirty: false })
+    const { store } = memory({ snapshot: { v: 1, poster_key: 'gosc', form: { title: 'X', qrSide: 'dół' } }, project: null, dirty: false })
     const result = await store.read(LAYOUTS)
     expect(result.kind).toBe('ok')
     if (result.kind !== 'ok') return
     expect(result.workspace.snapshot.export).toEqual(DEFAULT_EXPORT_SETTINGS)
     expect(result.workspace.snapshot.form.title).toBe('X')
-    expect(result.workspace.snapshot.form.titleScale).toBe(1.3)
+    expect(result.workspace.snapshot.form.qrSide).toBe('left')
     expect(result.workspace.snapshot.form.showPkLogo).toBe(true)
   })
 

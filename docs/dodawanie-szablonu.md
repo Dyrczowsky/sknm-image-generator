@@ -17,30 +17,32 @@ import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { PosterFooter } from './blocks/PosterFooter'
 import { InfoLine } from './blocks/InfoLine'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
 
 export function PosterPiknik({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, logoSlots, qrUrl, qrSide, qrPlacement, hidden, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, logoSlots, qrUrl, qrSide, qrPlacement, hidden, fx } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('piknik', scheme, accent)
 
   return (
     <PosterFrame vars={cssVars} padding={72}>
       <Sygnet name={sygnet} />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <PosterAutoFit min={posterFitMin(44, 96)} style={{ flex: '0 1 auto', margin: '24px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
         <PosterText path="title" value={raw.title} fallback={PLACEHOLDERS.title} multiline label="Tytuł"
-          style={{ fontSize: 96 * titleScale, fontWeight: 800, lineHeight: 0.95, whiteSpace: 'pre-line', ...fx('title') }} />
+          style={{ fontSize: posterFit(96), fontWeight: 800, lineHeight: 0.95, whiteSpace: 'pre-line', ...fx('title') }} />
         <PosterText path="subtitle" value={raw.subtitle} multiline label="Opis / podtytuł"
-          style={{ fontSize: 32 * textScale, color: 'var(--accent)', whiteSpace: 'pre-line', ...fx('subtitle') }} />
+          style={{ fontSize: posterFit(32, 24), color: 'var(--accent)', whiteSpace: 'pre-line', ...fx('subtitle') }} />
         <InfoLine
           parts={[
             { text: event_date, hidden: hidden('event_date') },
             { field: { path: 'location', value: raw.location, fallback: PLACEHOLDERS.location, label: 'Lokalizacja' }, hidden: hidden('location') },
           ]}
         />
-      </div>
+      </PosterAutoFit>
 
       {/* Stopka: logo PK w prawym dolnym rogu (ta sama pozycja we wszystkich
           szablonach), treść lewego rogu w `lead`. Kod QR stoi tam, gdzie
@@ -95,7 +97,7 @@ Reguły:
 Edytor ma trzy zakładki: Szablon, Treść i Wygląd. `Form` z rejestru to
 **wyłącznie zakładka „Treść"**: lista pól podana wspólnemu szkieletowi
 `PosterForm`, który sam dokłada grupy „Teksty", opcjonalnie „Zdjęcia" i „Kod QR".
-Zakładkę „Wygląd" (rozmiar tekstu, logo PK i logotypy stopki - `LookFields`)
+Zakładkę „Wygląd" (logo PK i logotypy stopki - `LookFields`)
 rysuje powłoka, taką samą dla każdego layoutu i dla banera
 (`forms/EditorPanels.tsx`), więc nowy layout niczego tam nie dopisuje.
 
@@ -140,13 +142,11 @@ przekształcenia (`setField`, `addGraphics`, `addListItem`, ...) to czyste
 funkcje z `src/editor/formState.ts`. Nowy rodzaj zmiany = nowa funkcja tam
 (+ test w `formState.test.ts`).
 
-Suwaki rozmiaru (70%-130%, `value.titleScale` / `value.textScale`, spinacz
-`value.scaleLinked`) leżą we wspólnym „Wyglądzie", nie w formularzu layoutu -
-plakat musi je tylko uwzględnić. W komponencie plakatu pomnóż
-`fontSize` tytułu przez `titleScale` (`fontSize: 96 * titleScale`), a
-podtytułu/treści przez `textScale` — jeśli podtytuł jedzie przez `InfoLine`,
-użyj `partsStyle`/`secondLineStyle` zamiast przestylowywać cały wiersz (patrz
-`PosterWyklad.tsx`/`PosterData.tsx`). Suwaki, grafiki, zdjęcia i listy
+Rozmiaru tekstu nie ustawia się ręcznie. Tytuł i teksty obok niego owiń w
+`PosterAutoFit`, a `fontSize` podaj przez `posterFit(px)` - długi tekst sam
+maleje (patrz „Długi tekst" w sekcji 8). Pilnuje tego `templateRules.test.ts`.
+
+Grafiki, zdjęcia i listy
 zapisują się tak samo jak pola tekstowe: wszystko, co jest w `FormValues`,
 trafia do snapshotu stanu plakatu (`src/snapshot/snapshot.ts`) — kopii
 roboczej, projektu i historii — więc wraca po odświeżeniu strony.
@@ -160,9 +160,8 @@ data URL-e (tak jak `graphics` i `photos`), a w snapshocie jako nazwy plików
 — patrz „Grafiki" w [architektura.md](./architektura.md#grafiki).
 
 Stan formularza jest globalny — nie każdy layout musi używać wszystkich pól.
-Logotypy i rozmiary tekstu z „Wyglądu" dostaje jednak każdy layout, więc plakat
-powinien rysować `logoSlots` w stopce i mnożyć teksty przez suwaki (inaczej te
-kontrolki nic na nim nie zrobią).
+Logotypy z „Wyglądu" dostaje jednak każdy layout, więc plakat powinien rysować
+`logoSlots` w stopce (inaczej te kontrolki nic na nim nie zrobią).
 
 ## 3. Schemat kolorów — `src/posters/schemes.ts`
 
@@ -242,11 +241,9 @@ Reguły:
   edytowalny na podglądzie. Tuż pod nim `<BannerEventLine data={data}
   lang={lang} />` (`banners/common.tsx`): rysuje się tylko przy włączonym
   `bannerShowEvent` i pomija puste pola (bez wartości przykładowych, oko z
-  formularza plakatu nie działa). Jeśli dodatkowy element zmieniłby układ
-  pustego banera, owiń tytuł z linią tylko przy `hasBannerEvent(data)`
-  (`banners/eventLine.ts`) - jak `BannerWarsztatBezZdjecia`.
-- Z `withPlaceholders(data)` bierz tylko `raw`, `logoSlots`, `qrUrl`, `photos`
-  oraz suwaki: duży tekst mnóż przez `titleScale`, resztę przez `textScale`.
+  formularza plakatu nie działa).
+- Z `withPlaceholders(data)` bierz tylko `raw`, `logoSlots`, `qrUrl`, `photos`.
+  Duży tekst owiń w `PosterAutoFit`, z rozmiarem przez `posterFit(px)`.
 - Jeśli baner ma miejsce na zdjęcie, ustaw w rejestrze `bannerPhoto: true` -
   wspólny formularz banera (`FormBanner`) pokaże wtedy galerię zdjęć.
 - Wariant samego banera (np. `warsztatBezZdjecia` - Warsztat bez zdjęcia,
@@ -301,7 +298,7 @@ Podgląd z danymi przykładowymi (dev):
 oraz `.../poster/piknik/czern`.
 
 Potem uruchom `npm run dev`, wybierz „Piknik" w zakładce „Szablon", wypełnij
-„Treść", sprawdź „Wygląd" (suwaki rozmiaru, logotypy) i zweryfikuj podgląd na
+„Treść", sprawdź „Wygląd" (logotypy) i zweryfikuj podgląd na
 żywo oraz eksport PNG („Pobierz PNG" w pasku projektu).
 
 Szablon musi wyglądać dobrze w **trzech kształtach**. Otwórz
@@ -321,15 +318,15 @@ kreatorze po wybraniu rodzaju grafiki „Baner" (oba formaty Facebooka, długi t
 rysuje kwadrat z dostawką tła. Jeśli szablon ma mieć prawdziwie wysoki
 układ, ustaw w rejestrze flagę `storyShape: true` (patrz `ciekawostka`).
 Wtedy `shapeFor` zwraca dla Story kształt `'story'` (`SHAPE_SIZE.story` =
-1080×1920), a eksport rasteryzuje węzeł wprost 1080×1920 (`downloadFixed`
+1080×1920), a eksport rasteryzuje węzeł wprost do rozmiaru pliku (`downloadFixed`
 w `src/posters/export.ts`). Komponent wykrywa to przez
 `usePosterShape().shape === 'story'`. Podgląd: `/poster/<klucz>?shape=story`.
 
-**Większy plik (`exportScale`).** `exportScale: 2` w rejestrze podwaja
-piksele pobieranego pliku social (np. kwadrat 2160×2160) bez zmiany układu.
-Używa go `fotorelacja`, żeby logo PK miało w pliku co najmniej 64 px także
-wtedy, gdy rząd znaków się zmniejszy. Banery i papier pomijają tę flagę.
-API też: zapisuje pliki 1:1, bo magazyn obrazów przyjmuje do 10 MB.
+**Rozmiar pliku i logo.** Pliki social mają dwa razy więcej pikseli niż układ
+(`SOCIAL_SCALE` w `formats.ts`, np. kwadrat 2160×2160). Uczelnia wymaga logo PK
+o wysokości co najmniej 64 px, więc `PosterFooter` rysuje je w układzie na 64 px
+w każdym szablonie i zmniejsza dopiero przy dodatkowych logotypach. API zapisuje
+pliki 1:1, bo magazyn obrazów przyjmuje do 10 MB.
 
 Strefy bezpieczne Story (interfejs Instagrama/Facebooka zasłania krawędzie):
 nic ważnego w górnych **250 px** i dolnych **340 px** — zostaw tam tylko tło
@@ -339,8 +336,9 @@ i dekorację (w `ciekawostka`: `padding: 250px 72px 340px`).
 zmieścić w pudełku o ograniczonej wysokości, owiń je w `PosterAutoFit`
 (`src/posters/blocks/PosterAutoFit.tsx`) i podaj rozmiar fontu przez
 `posterFit(px)` (`src/posters/blocks/posterFit.ts`), np.
-`fontSize: posterFit(30 * textScale)`. Pudełko zmniejsza font (zmienna
+`fontSize: posterFit(30)`. Pudełko zmniejsza font (zmienna
 `--fit`), aż tekst się zmieści, nie niżej niż `min` (np. `0.75`); gdy nadal
 się nie mieści, zgłasza `notice` przez `PosterEdit.onNotice` (ostrzeżenie pod
 podglądem, poza plikiem PNG), a nadmiar jest ucinany, żeby nie wchodził na
-stopkę. Pudełko ustaw np. `style={{ flex: 1, minHeight: 0 }}`.
+stopkę. Pudełko ustaw np. `style={{ flex: 1, minHeight: 0 }}`. Drugi argument
+`posterFit(32, 24)` to próg czytelności tekstu, który stoi obok tytułu.

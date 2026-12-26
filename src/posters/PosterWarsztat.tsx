@@ -8,6 +8,8 @@ import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
 import { leading, TITLE_TRACKING } from './theme'
 import { Badge } from './blocks/Badge'
+import { PosterAutoFit } from './blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from './blocks/posterFit'
 import { PosterFrame } from './blocks/PosterFrame'
 import { PosterText } from './blocks/PosterText'
 import { Sygnet } from './blocks/Sygnet'
@@ -15,7 +17,7 @@ import { PhotoGallery } from './PhotoGallery'
 
 // WARSZTAT — skos
 export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx, titleScale, textScale } = withPlaceholders(data)
+  const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx } = withPlaceholders(data)
   const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('warsztat', scheme, accent)
   const { kx } = usePosterShape()
@@ -38,7 +40,7 @@ export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProp
       <div style={{ position: 'absolute', inset: 72, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <Sygnet name={sygnet} />
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 600 }}>
+        <PosterAutoFit min={posterFitMin(40, 104)} style={{ flex: '0 1 auto', margin: '24px 0', display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 600 }}>
           <Badge background="var(--badge-fill)" color="var(--badge-text)" style={{ padding: '10px 16px', ...fx('badge') }} field={{ path: 'badge', value: raw.badge, fallback: DEFAULT_BADGE.warsztat[lang], label: 'Etykieta' }} />
           <PosterText
             path="title"
@@ -46,7 +48,7 @@ export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProp
             fallback={PLACEHOLDERS.title}
             multiline
             label="Tytuł"
-            style={{ fontSize: 104 * titleScale, fontWeight: 800, lineHeight: leading(0.94, titleScale), letterSpacing: TITLE_TRACKING, color: 'var(--title)', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
+            style={{ fontSize: posterFit(104), fontWeight: 800, lineHeight: leading(0.94), letterSpacing: TITLE_TRACKING, color: 'var(--title)', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
           />
           {(subtitle.shown || subtitle.reserved) && (
             <PosterText
@@ -54,10 +56,10 @@ export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProp
               value={raw.subtitle}
               multiline
               label="Opis / podtytuł"
-              style={{ fontSize: 32 * textScale, fontWeight: 500, lineHeight: leading(1.4, textScale), color: 'var(--muted-text)', whiteSpace: 'pre-line', ...fx('subtitle') }}
+              style={{ fontSize: posterFit(32, 24), fontWeight: 500, lineHeight: leading(1.4), color: 'var(--muted-text)', whiteSpace: 'pre-line', ...fx('subtitle') }}
             />
           )}
-        </div>
+        </PosterAutoFit>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>

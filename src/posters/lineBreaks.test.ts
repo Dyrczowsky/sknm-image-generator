@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { posterRegistry } from './registry'
 
 // Enter w polu tytułu/podtytułu łamie wiersz na plakacie: tekst z "\n"
-// trafia do elementu z `white-space: pre-line` (Wykład: `pre` - linia
+// trafia do elementu z `white-space: pre-line` (lokalizacja w Gali: `pre` - linia
 // informacji jest celowo bez zawijania).
 describe('ręczne łamanie wierszy', () => {
   for (const [key, entry] of Object.entries(posterRegistry).filter(([k]) => k !== 'plakatNaukowy')) {
@@ -14,9 +14,9 @@ describe('ręczne łamanie wierszy', () => {
     })
   }
 
-  it('Wykład: podtytuł z Enterem łamie się, ale bez zawijania', () => {
+  it('Wykład: podtytuł z Enterem łamie się, a długi zawija się w swojej kolumnie', () => {
     const html = renderToStaticMarkup(createElement(posterRegistry.wyklad.Component, { data: { subtitle: 'Linia 1\nLinia 2' } }))
-    expect(html).toMatch(/white-space:pre"[^>]*>Linia 1\nLinia 2/)
+    expect(html).toMatch(/white-space:pre-line;display:inline-block;max-width:560px"[^>]*>Linia 1\nLinia 2/)
   })
 
   it('Gala: lokalizacja z Enterem łamie się, ale bez zawijania (#51)', () => {

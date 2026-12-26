@@ -95,8 +95,7 @@ describe('buildRenderState', () => {
 
   it('opcje', () => {
     expect(err({ template: 'wyklad', options: { fillAgenda: true } }).code).toBe('invalid_field')
-    expect(err({ template: 'wyklad', options: { titleScale: 1.5 } }).code).toBe('invalid_field')
-    expect(ok({ template: 'wyklad', options: { titleScale: 1.2, showSknmLogo: true } }).state.form).toMatchObject({ titleScale: 1.2, showSknmLogo: true })
+    expect(ok({ template: 'wyklad', options: { titleScale: 1.2, showSknmLogo: true } }).state.form).toMatchObject({ showSknmLogo: true })
   })
 
   it('domyślne lang i shape, mapowanie story, exportSettings', () => {

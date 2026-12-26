@@ -49,8 +49,7 @@ src/
 │   ├── fields.ts          FieldSpec + gotowe pola (FIELDS, badgeField)
 │   ├── FormWyklad...      po jednym pliku na layout: lista pól dla PosterForm
 │   ├── FormBanner         Treść zakładki „Baner" (wspólna dla layoutów): tekst banera, data i miejsce, zdjęcie, QR
-│   ├── LookFields         zakładka Wygląd (wspólna dla layoutów i banera): rozmiar tekstu + logotypy
-│   ├── TitleTextScaleFields, ScaleSlider   suwaki rozmiaru
+│   ├── LookFields         zakładka Wygląd (wspólna dla layoutów i banera): logotypy
 │   ├── LogosField         logo PK i grafiki stopki
 │   ├── QrField            link do kodu QR
 │   ├── PhotoGalleryField  galeria 0..N zdjęć, opakowuje ImageUpload
@@ -104,7 +103,7 @@ src/
    z całego stanu snapshot i oddaje go silnikowi zapisu.
 3. Wybrany szablon + rejestr → `poster` = `{ Component, Banner, Form }`.
    - `Form` renderuje się w zakładce „Treść" (przez `ContentPanel`); zakładkę „Wygląd"
-     (rozmiar tekstu, logotypy) rysuje wspólny `LookFields`, nie `Form`.
+     (logotypy) rysuje wspólny `LookFields`, nie `Form`.
    - `Component` (w zakładce „Baner" - `Banner`) renderuje się w `PosterPreview` z tymi
      samymi danymi (`form`) i `scheme`.
    - Pasek kolorystyki: `schemesFor(poster_key)` z `schemes.ts` (kolejność = kolejność
@@ -225,7 +224,7 @@ Zwykły `hidden` jest tu bezpieczny, bo w panelach nie ma węzła plakatu.
 2. **Zakładki** (`EditorTabs`, lewy panel): **Szablon** (`TemplateSelector`:
    przełącznik rodzaju grafiki „Social media i druk" / „Baner" i kafelki
    layoutów, `SchemeSelector`: kolorystyka i akcent), **Treść** (`ContentPanel`)
-   i **Wygląd** (`LookPanel` → `LookFields`: „Rozmiar tekstu" i „Logotypy").
+   i **Wygląd** (`LookPanel` → `LookFields`: „Logotypy").
    Wszystkie trzy panele są stale zamontowane; aktywną zakładkę pamięta `App`
    (`localStorage`, `sknm-editor-tab`, `utils/uiState.ts`; nieznana wartość =
    „Szablon"), a skróty Alt/⌥+1/2/3 przełączają ją z każdej strony (wracają też
@@ -382,7 +381,7 @@ samodzielnym plikiem z tym samym modelem i tabelą przejść.
 `src/snapshot/snapshot.ts` definiuje `EditorSnapshot` (`v`, `poster_key`,
 `color_scheme`, `lang`, `export`, `form`) - wersjonowany JSON, który opisuje
 wszystko, co wpływa na wygląd plakatu i jego eksport: pola tekstowe,
-widoczność, suwaki, grafiki stopki, zdjęcia z kadrem, listy, kod QR, szablon,
+widoczność, grafiki stopki, zdjęcia z kadrem, listy, kod QR, szablon,
 kolorystykę, język oraz ustawienia eksportu (medium, format, orientacja, typ
 pliku). Ten sam kształt trzymają lokalna kopia robocza, projekty w chmurze
 (`sknm_projects.snapshot`) i wpisy historii (`sknm_poster_history.snapshot`).
@@ -645,7 +644,8 @@ układu — tylko rozdzielczość eksportu (`src/posters/formats.ts`).
 
 Eksport (`src/posters/export.ts`):
 
-- **Kwadrat / Story** — PNG z układu 1080×1080, jak dotychczas.
+- **Kwadrat / Story** — PNG z układu 1080 px, w dwa razy większej liczbie pikseli
+  (`SOCIAL_SCALE`), np. kwadrat 2160×2160.
 - **Banery (Facebook)** — PNG: układ banera rasteryzowany wprost do rozmiaru
   formatu (1640×624 albo 1920×1005).
 - **A4 / A3 / A2** — rasteryzacja do rozmiaru papieru w px przy 300 dpi;
@@ -680,7 +680,7 @@ Baner to wizytówka koła, nie plakat wydarzenia: niesie **stałą treść** z
 `posters/copy.ts` (`CLUB_NAME[lang]` - pełna nazwa koła „Studenckie Koło Naukowe
 Matematyków Politechniki Krakowskiej", zawsze w całości, bez haseł i opisów) i nie czyta
 tytułu, prelegenta ani daty z formularza. Z danych formularza bierze tylko
-logotypy, kod QR, zdjęcia i suwaki rozmiaru. Dlatego w trybie „Baner" zakładka
+logotypy, kod QR i zdjęcia. Dlatego w trybie „Baner" zakładka
 „Treść" pokazuje wspólny `forms/FormBanner.tsx` (zdjęcie - gdy wpis rejestru ma
 `bannerPhoto` - i kod QR) zamiast formularza layoutu; dane wydarzenia zostają w
 stanie i wracają po przejściu na „Social media i druk". Zakładka „Wygląd" jest

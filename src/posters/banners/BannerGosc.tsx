@@ -5,10 +5,12 @@ import { PosterText } from '../blocks/PosterText'
 import { resolveScheme } from '../schemes'
 import { BANNER_PAD, useBannerLayout } from '../shape'
 import { Badge } from '../blocks/Badge'
+import { PosterAutoFit } from '../blocks/PosterAutoFit'
+import { posterFit, posterFitMin } from '../blocks/posterFit'
 import { PosterFrame } from '../blocks/PosterFrame'
 import { Sygnet } from '../blocks/Sygnet'
 import { PhotoGallery } from '../PhotoGallery'
-import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX } from './common'
+import { BANNER_SYGNET_W, BannerFooter, NAME_TRACKING, BannerEventLine, TitleSpacer, TITLE_BLOCK_FLEX, BANNER_TITLE_FLOOR } from './common'
 import { leading } from '../theme'
 
 // Szerokość zdjęcia wewnątrz bezpiecznej kolumny; na okładce strony zdjęcie
@@ -17,7 +19,7 @@ const PHOTO_W = 360
 
 // GOŚĆ (baner) — zdjęcie na całą wysokość po lewej, nazwa koła po prawej.
 export function BannerGosc({ data, scheme, accent, lang = 'pl' }: PosterProps) {
-  const { raw, logoSlots, qrUrl, qrSide, photos, titleScale } = withPlaceholders(data)
+  const { raw, logoSlots, qrUrl, qrSide, photos } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('gosc', scheme, accent)
   const { padX, padY, height } = useBannerLayout(data.bannerFbMargins !== false)
 
@@ -45,10 +47,10 @@ export function BannerGosc({ data, scheme, accent, lang = 'pl' }: PosterProps) {
         <Badge color="var(--accent)" style={{ fontSize: 18, paddingTop: 6 }}>SKNM</Badge>
 
         <TitleSpacer height={104} gap={16} />
-        <div style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: 58 * titleScale, lineHeight: leading(1, titleScale), fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
+        <PosterAutoFit min={posterFitMin(BANNER_TITLE_FLOOR, 58)} style={{ flex: TITLE_BLOCK_FLEX, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <PosterText path="bannerTitle" value={raw.bannerTitle} fallback={CLUB_NAME[lang]} multiline label="Tekst banera" style={{ fontSize: posterFit(58), lineHeight: leading(1), fontWeight: 800, letterSpacing: NAME_TRACKING, fontKerning: 'none', textWrap: 'balance' }} />
           <BannerEventLine data={data} lang={lang} />
-        </div>
+        </PosterAutoFit>
 
         <BannerFooter
           qrUrl={qrUrl} qrSide={qrSide} slots={logoSlots} variant={logoVariant}

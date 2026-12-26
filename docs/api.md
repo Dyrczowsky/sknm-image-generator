@@ -154,7 +154,8 @@ ani repozytorium. Worker nie loguje adresów żądań ani nagłówków
 - Zdjęcia: JPEG/PNG (rozpoznawane po bajtach, nie po deklarowanym typie),
   do 5 MB każde, do 6 na wywołanie, do 15 MB łącznie.
 - Treść żądania do 25 MB. Pole tekstowe do 2000 znaków, agenda do 20 pozycji.
-- `titleScale` i `textScale`: 0,7 do 1,3.
+- Rozmiar tekstu dopasowuje się sam. Dawne opcje `titleScale` i `textScale` są
+  przyjmowane, ale nic nie zmieniają.
 - Snapshot w historii do 60000 bajtów (baza dopuszcza 65536 bajtów tekstu
   jsonb, który jest dłuższy od JSON-a, stąd zapas; zbyt duży zwraca błąd
   `too_large`, nic nie jest obcinane).

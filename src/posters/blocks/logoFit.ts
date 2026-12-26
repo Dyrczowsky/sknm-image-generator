@@ -1,6 +1,6 @@
 // Wysokość logotypów w stopce: tyle, ile chce treść stopki (`wanted`), ale
 // nie więcej, niż mieści się w jednym rzędzie - wtedy kolejne logo sponsora
-// nie spada do nowej linii. Nigdy poniżej `min` (LOGO_HEIGHT); gdy grafik
+// nie spada do nowej linii. Nigdy poniżej `min` (LOGO_MIN_HEIGHT); gdy grafik
 // jest tyle, że nie mieszczą się nawet w `min`, rząd zawija się jak dawniej.
 //
 // Szerokość rzędu przy wysokości h (FooterLogos): każdy element (logo i kod QR
