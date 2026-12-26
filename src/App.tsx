@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { HistoryEntry, PosterLang } from './types'
 import { AssetLibraryContext } from './assets/AssetLibraryContext'
 import { useAssetLibrary } from './assets/useAssetLibrary'
+import { lookOf } from './editor/seriesLook'
 import { downloadTitle } from './editor/formState'
 import { useEditor } from './editor/useEditor'
 import { usePosterExport } from './editor/usePosterExport'
+import { DEFAULT_EXPORT_SETTINGS, shapeFor } from './posters/formats'
 import { posterRegistry } from './posters/registry'
 import { SCHEME_LABELS } from './posters/schemes'
 import { newHistoryEntry } from './history/remoteHistory'
@@ -59,7 +62,10 @@ const APP_TITLE = 'Generator obrazów SKNM'
 // którego powstaje plik.
 function App() {
   const editor = useEditor()
-  const exporter = usePosterExport(Boolean(editor.template && posterRegistry[editor.template.poster_key]?.storyShape))
+  // Szablon grafiki z podglądu; plansza serii ma własny. Rodzaj grafiki nie ma
+  // tu znaczenia: kształt Story istnieje tylko w „Social media".
+  const shownKey = editor.template && lookOf(editor.form, editor.template.poster_key, editor.colors, DEFAULT_EXPORT_SETTINGS.medium, editor.activeSeriesId).posterKey
+  const exporter = usePosterExport(Boolean(shownKey && posterRegistry[shownKey]?.storyShape))
   const session = useSession()
   // Dane wspólne są dostępne dla każdego z sesją, także w trakcie ustawiania hasła.
   const signedIn = session.status === 'signedIn' || session.status === 'settingPassword'
@@ -128,7 +134,7 @@ function App() {
 
   // Plik zapisuje się zawsze; wpis do wspólnej historii (po wgraniu grafik)
   // tylko u zalogowanych, a jego porażka nie unieważnia pobranego pliku.
-  const handleDownload = () => {
+  const handleDownload = (onlyShown = false) => {
     const node = posterRef.current
     const snapshot = workspace.snapshot
     if (!ready || !template || !node) return
@@ -139,7 +145,21 @@ function App() {
             await history.record(newHistoryEntry(snapshot))
           }
         : undefined
-    void exporter.download(node, downloadTitle(form, exporter.medium), record)
+    const lookAt = (id: string | null) => lookOf(form, template.poster_key, colors, exporter.medium, id)
+    const { series, form: shownForm } = lookAt(editor.activeSeriesId)
+    if (!series || onlyShown) {
+      void exporter.download(node, downloadTitle(shownForm, exporter.medium), record)
+      return
+    }
+    // Seria przechodzi przez żywy podgląd; na koniec wraca grafika sprzed eksportu.
+    const { items } = series
+    const before = editor.activeSeriesId
+    const show = (index: number) => {
+      flushSync(() => editor.selectSeriesItem(items[index].id))
+      const tall = Boolean(posterRegistry[lookAt(items[index].id).posterKey]?.storyShape)
+      return { node: posterRef.current, shape: shapeFor(exporter.format, exporter.orientation, tall) }
+    }
+    void exporter.downloadSeries(items.length, show, downloadTitle(form, exporter.medium), record).finally(() => editor.selectSeriesItem(before))
   }
 
   // Skrót zakładki działa z każdej strony: wraca do edytora i ją otwiera.
@@ -150,10 +170,11 @@ function App() {
 
   useShortcuts({
     save: handleSave,
-    export: handleDownload,
+    export: () => handleDownload(),
     tabTemplate: () => showTab('template'),
     tabContent: () => showTab('content'),
     tabLook: () => showTab('look'),
+    tabSeries: () => showTab('series'),
     help: () => setHelpOpen((open) => !open),
   })
 
@@ -166,7 +187,7 @@ function App() {
   }
 
   const openNotes = notes.items.filter((note) => !note.done).length
-  const enabledShortcuts: ShortcutId[] = ['save', 'export', 'tabTemplate', 'tabContent', 'tabLook', 'formatToolbar', 'help']
+  const enabledShortcuts: ShortcutId[] = ['save', 'export', 'tabTemplate', 'tabContent', 'tabLook', 'tabSeries', 'formatToolbar', 'help']
   const openProject = workspace.project
 
   // Wpis historii otwiera się jako nowa, niezapisana praca - nigdy nie
@@ -246,7 +267,8 @@ function App() {
             posterRef={posterRef}
             tab={tab}
             onTabChange={setTab}
-            onDownload={handleDownload}
+            onDownload={() => handleDownload()}
+            onDownloadOne={() => handleDownload(true)}
             project={{
               id: openProject?.id ?? null,
               name: openProject?.name ?? null,

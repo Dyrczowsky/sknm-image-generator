@@ -4,6 +4,7 @@ import { RichEditable, RichText, toPlain } from '../../richText'
 import type { EditableTag } from '../../richText'
 import type { ListItem } from '../../types'
 import { usePosterEdit } from '../edit'
+import { usePeerTexts } from '../evenHeight'
 
 export interface PosterTextProps {
   path: string
@@ -27,8 +28,30 @@ export interface PosterTextProps {
 // Tekst plakatu, który na podglądzie w edytorze można kliknąć i zmienić.
 export function PosterText(props: PosterTextProps): ReactElement {
   const { editable } = usePosterEdit()
+  const peers = usePeerTexts(props.path)
   // Dwa osobne komponenty jak w slajdach: przełączenie trybu montuje element od nowa.
-  return editable ? <EditableField {...props} /> : <StaticText {...props} />
+  const Field = editable ? EditableField : StaticText
+  // Krótkie pola w linii (plakietki, podpis po myślniku) nie łamią się, a
+  // rezerwacja zmieniłaby ich szerokość.
+  if (peers.length === 0 || (props.inline && !props.multiline)) return <Field {...props} />
+  return <EvenHeight {...props} peers={peers} Field={Field} />
+}
+
+const CELL: CSSProperties = { gridArea: '1 / 1', minWidth: 0 }
+
+// Wszystkie teksty leżą w jednej komórce siatki, więc ma ona wysokość
+// najdłuższego; widać tylko własny. Styl pola przejmuje opakowanie.
+function EvenHeight({ peers, Field, ...props }: PosterTextProps & { peers: readonly string[]; Field: (props: PosterTextProps) => ReactElement }) {
+  const { as = 'div', inline, multiline } = props
+  const style = textStyle(props)
+  const whiteSpace = style?.whiteSpace ?? (multiline && !inline ? 'pre-line' : undefined)
+  const outer: CSSProperties = { ...style, whiteSpace, display: style?.display ?? (inline ? 'inline-grid' : 'grid') }
+  return createElement(
+    as,
+    { style: outer },
+    <Field {...props} transform={undefined} style={{ ...CELL, whiteSpace }} />,
+    peers.map((text, i) => createElement(as, { key: i, 'aria-hidden': true, style: { ...CELL, visibility: 'hidden', pointerEvents: 'none' } }, <RichText value={text} inline={inline || !multiline} />)),
+  )
 }
 
 function textStyle({ style, transform }: PosterTextProps): CSSProperties | undefined {

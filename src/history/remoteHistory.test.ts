@@ -14,8 +14,8 @@ const ENTRY: NewHistoryEntry = {
 const STORED = { id: 7, created_at: '2031-03-01T10:00:00+00:00', ...ENTRY, source: 'app' as const, image_url: null }
 
 const snap = (over: Partial<EditorSnapshot> = {}): EditorSnapshot => ({
-  v: 2, poster_key: 'gosc', color_scheme: 'czern~zloty', lang: 'pl', export: { ...DEFAULT_EXPORT_SETTINGS },
-  form: { ...EMPTY_FORM, title: 'Tytuł', speaker: 'dr X', badge: 'PLAKIETKA', graphics: ['a.png'], photos: {} },
+  v: 3, poster_key: 'gosc', color_scheme: 'czern~zloty', lang: 'pl', export: { ...DEFAULT_EXPORT_SETTINGS },
+  form: { ...EMPTY_FORM, title: 'Tytuł', speaker: 'dr X', badge: 'PLAKIETKA', graphics: ['a.png'], photos: {}, series: null },
   ...over,
 })
 
@@ -29,7 +29,7 @@ describe('newHistoryEntry', () => {
 
   it('wąskie kolumny dostają czysty tekst, snapshot zachowuje formatowanie', () => {
     const title = toggleMark('Ala', 0, 3, MARK.bold)
-    const snapshot = snap({ form: { ...EMPTY_FORM, title, graphics: [], photos: {} } })
+    const snapshot = snap({ form: { ...EMPTY_FORM, title, graphics: [], photos: {}, series: null } })
     const entry = newHistoryEntry(snapshot)
     expect(entry.title).toBe('Ala')
     expect(entry.snapshot).toBe(snapshot)
@@ -39,7 +39,7 @@ describe('newHistoryEntry', () => {
 
   it('długie teksty: wąskie kolumny przycięte do limitów bazy, snapshot bez zmian', () => {
     const long = 'ą'.repeat(499) + '😀' + 'x'.repeat(100)
-    const snapshot = snap({ form: { ...EMPTY_FORM, title: long, subtitle: long, speaker: long, location: long, graphics: [], photos: {} } })
+    const snapshot = snap({ form: { ...EMPTY_FORM, title: long, subtitle: long, speaker: long, location: long, graphics: [], photos: {}, series: null } })
     const entry = newHistoryEntry(snapshot)
     // Emoji to jeden znak (`char_length`), więc mieści się jako 500. znak.
     expect(entry.subtitle).toBe('ą'.repeat(499) + '😀')

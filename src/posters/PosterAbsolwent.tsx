@@ -1,6 +1,6 @@
 import type { PosterProps } from '../types'
-import { toPlain } from '../richText'
 import { ALUMNI_LABELS, BRANDING_FULL, DEFAULT_BADGE, SITE_URL } from './copy'
+import { useOptionalText } from './evenHeight'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
@@ -23,7 +23,8 @@ export function PosterAbsolwent({ data, scheme, accent, lang = 'pl' }: PosterPro
   const { raw, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx, titleScale, textScale } = withPlaceholders(data)
   const { cssVars, sygnet, logoVariant } = resolveScheme('absolwent', scheme, accent)
   const { kx, ky, height } = usePosterShape()
-  const hasBody = toPlain(raw.body ?? '') !== ''
+  const body = useOptionalText('body', raw.body)
+  const hasBody = body.shown || body.reserved
   // Portret 4:5 na całą wolną wysokość (430 px = marginesy, nagłówek, stopka),
   // z opisem niższy; nie wyższy niż 640, żeby w pionie nie zjadł kolumny tekstu.
   const photoH = Math.min(640, height - 430 - (hasBody ? 160 : 0))

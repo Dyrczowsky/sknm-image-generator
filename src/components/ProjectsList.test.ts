@@ -10,8 +10,8 @@ import { ProjectsList } from './ProjectsList'
 
 const noop = () => {}
 const SNAPSHOT: EditorSnapshot = {
-  v: 2, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
-  form: { ...EMPTY_FORM, graphics: [], photos: {}, title: 'Mój wykład' },
+  v: 3, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
+  form: { ...EMPTY_FORM, series: null, graphics: [], photos: {}, title: 'Mój wykład' },
 }
 const row = (id: number, patch: Partial<ProjectRow> = {}): ProjectRow => ({
   id, created_at: '2031-03-04T09:05:00', updated_at: '2031-03-04T09:05:00', owner: 'me', owner_email: 'ja@klub.pl',

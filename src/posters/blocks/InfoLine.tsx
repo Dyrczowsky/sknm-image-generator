@@ -1,6 +1,7 @@
-import { Fragment } from 'react'
+import { Fragment, useContext } from 'react'
 import type { CSSProperties } from 'react'
 import { toPlain } from '../../richText'
+import { PeerTextsContext } from '../evenHeight'
 import { typography } from '../theme'
 import { PosterText } from './PosterText'
 import type { PosterTextProps } from './PosterText'
@@ -50,8 +51,11 @@ const Text = ({ field, style }: { field: InfoLineField; style?: CSSProperties })
 // a osierocone separatory nie powstają. Gdy nie ma nic do pokazania, blok
 // zwraca `null`.
 export function InfoLine({ parts, partsStyle, secondLine, secondLineHidden, secondLineStyle, separator = ' · ', style }: InfoLineProps) {
-  const visible = parts.map(normalize).filter((p) => (p.field ? hasText(p.field) : Boolean(p.text)) && !p.hidden)
-  const showSecond = Boolean(secondLine && hasText(secondLine)) && !secondLineHidden
+  const peers = useContext(PeerTextsContext)
+  // Puste pole wielowierszowe, które inne grafiki serii mają, trzyma miejsce.
+  const occupies = (field: InfoLineField) => hasText(field) || Boolean(field.multiline && peers[field.path]?.length)
+  const visible = parts.map(normalize).filter((p) => (p.field ? occupies(p.field) : Boolean(p.text)) && !p.hidden)
+  const showSecond = Boolean(secondLine && occupies(secondLine)) && !secondLineHidden
   if (visible.length === 0 && !showSecond) return null
   return (
     <div style={{ ...typography.body, ...style }}>

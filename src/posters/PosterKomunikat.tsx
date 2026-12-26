@@ -1,7 +1,7 @@
-import { toPlain } from '../richText'
 import { PosterFooter } from './blocks/PosterFooter'
 import type { PosterProps } from '../types'
 import { BRANDING_SHORT, DEFAULT_BADGE, SITE_URL } from './copy'
+import { useOptionalText } from './evenHeight'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
@@ -21,6 +21,7 @@ import { Wedges } from './blocks/Wedges'
 // widoczności) — do dłuższych komunikatów, regulaminów, relacji.
 export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterProps) {
   const { raw, event_date, logoSlots, qrUrl, qrSide, qrPlacement, fx, titleScale, textScale } = withPlaceholders(data)
+  const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('komunikat', scheme, accent)
   const { kx } = usePosterShape()
 
@@ -51,8 +52,8 @@ export function PosterKomunikat({ data, scheme, accent, lang = 'pl' }: PosterPro
           label="Treść komunikatu"
           style={{ fontSize: 32 * textScale, fontWeight: 500, lineHeight: leading(1.5, textScale), color: 'var(--muted-text)', whiteSpace: 'pre-wrap', ...fx('body') }}
         />
-        {toPlain(raw.subtitle ?? '') !== '' && (
-          <div style={{ font: `700 ${22 * textScale}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...fx('subtitle') }}>
+        {(subtitle.shown || subtitle.reserved) && (
+          <div style={{ font: `700 ${22 * textScale}px ${fontMono}`, letterSpacing: '.1em', color: 'var(--accent)', ...(subtitle.reserved ? { visibility: 'hidden' } : undefined), ...fx('subtitle') }}>
             — <PosterText as="span" path="subtitle" value={raw.subtitle} transform="uppercase" inline label="Podpis / źródło" />
           </div>
         )}

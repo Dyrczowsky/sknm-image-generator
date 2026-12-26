@@ -27,7 +27,7 @@ const A4_PDF = { format: 'a4', isPrint: true, shape: 'portrait', orientation: 'p
 // `usePosterExport` to hook, więc strona jest renderowana przez komponent pomocniczy.
 function Harness({ tab = 'template', patch = {} }: { tab?: EditorTab; patch?: object }) {
   const exporter = { ...usePosterExport(), ...patch }
-  return h(EditorPage, { editor, exporter, lang: 'pl', posterRef: createRef(), tab, onTabChange: noop, onDownload: noop, project })
+  return h(EditorPage, { editor, exporter, lang: 'pl', posterRef: createRef(), tab, onTabChange: noop, onDownload: noop, onDownloadOne: noop, project })
 }
 const page = (props: object = {}) => render(h(Harness, props))
 
@@ -70,9 +70,9 @@ describe('EditorPage', () => {
     const html = page({ tab: 'content' })
     expect(openingTag(html, '<div role="tablist"')).toContain('aria-label="Sekcje edytora"')
     const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>.*?<span[^>]*>([^<]+)<\/span>/g)].map((m) => `${m[2]}:${m[1]}`)
-    expect(tabs).toEqual(['Szablon:false', 'Treść:true', 'Wygląd:false'])
+    expect(tabs).toEqual(['Szablon:false', 'Treść:true', 'Wygląd:false', 'Seria:false'])
     const panels = [...html.matchAll(/<div role="tabpanel"[^>]*>/g)].map((m) => / hidden=""/.test(m[0]))
-    expect(panels).toEqual([true, false, true])
+    expect(panels).toEqual([true, false, true, true])
     // Treść ukrytych zakładek nie jest odmontowana: szablony i formularz są w drzewie.
     expect(html).toContain('aria-label="Rodzaj grafiki"')
     expect(html).toContain('Kolorystyka')

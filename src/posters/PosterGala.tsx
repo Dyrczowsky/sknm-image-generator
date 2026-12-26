@@ -1,7 +1,7 @@
-import { toPlain } from '../richText'
 import { PosterFooter } from './blocks/PosterFooter'
 import type { PosterProps } from '../types'
 import { BRANDING_FULL, DEFAULT_BADGE } from './copy'
+import { useOptionalText } from './evenHeight'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
@@ -17,6 +17,7 @@ import { Sygnet } from './blocks/Sygnet'
 // GALA — złoto na grafitowym
 export function PosterGala({ data, scheme, accent, lang = 'pl' }: PosterProps) {
   const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, hidden, fx, titleScale, textScale, wideSubtitle } = withPlaceholders(data)
+  const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('gala', scheme, accent)
   const { kx, ky } = usePosterShape()
 
@@ -42,7 +43,7 @@ export function PosterGala({ data, scheme, accent, lang = 'pl' }: PosterProps) {
           label="Tytuł"
           style={{ fontSize: 126 * titleScale, fontWeight: 800, lineHeight: leading(0.94, titleScale), letterSpacing: TITLE_TRACKING, fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
         />
-        {toPlain(raw.subtitle ?? '') !== '' && (
+        {(subtitle.shown || subtitle.reserved) && (
           <PosterText
             path="subtitle"
             value={raw.subtitle}

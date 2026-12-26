@@ -60,16 +60,19 @@ export function ExportBar({ exporter, className, getNode }: ExportBarProps) {
 interface DownloadButtonProps {
   exporter: PosterExport
   onDownload: () => void
+  // Liczba grafik w serii; bez niej przycisk pobiera jedną grafikę.
+  seriesCount?: number
   size?: ControlSize
   className?: string
 }
 
 // „Pobierz" - jedyna akcja `primary` edytora. W trakcie generowania pokazuje
 // kręciołek i pomija kolejne kliknięcia.
-export function DownloadButton({ exporter, onDownload, size = 'md', className }: DownloadButtonProps) {
+export function DownloadButton({ exporter, onDownload, seriesCount, size = 'md', className }: DownloadButtonProps) {
+  const { progress } = exporter
   return (
-    <Button variant="primary" size={size} icon="download" busy={exporter.exporting} busyLabel="Generowanie…" className={className} onClick={onDownload}>
-      Pobierz {exporter.fileType.toUpperCase()}
+    <Button variant="primary" size={size} icon="download" busy={exporter.exporting} busyLabel={progress ? `Generowanie ${progress.done} / ${progress.total}` : 'Generowanie…'} className={className} onClick={onDownload}>
+      {seriesCount ? `Pobierz serię (${seriesCount})` : `Pobierz ${exporter.fileType.toUpperCase()}`}
     </Button>
   )
 }

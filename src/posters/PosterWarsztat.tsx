@@ -1,8 +1,8 @@
-import { toPlain } from '../richText'
 import { PosterFooter } from './blocks/PosterFooter'
 import type { PosterProps } from '../types'
 import { getDay, getMonthShort } from '../utils/formatDate'
 import { DEFAULT_BADGE } from './copy'
+import { useOptionalText } from './evenHeight'
 import { PLACEHOLDERS, withPlaceholders } from './fallback'
 import { resolveScheme } from './schemes'
 import { usePosterShape } from './shape'
@@ -16,6 +16,7 @@ import { PhotoGallery } from './PhotoGallery'
 // WARSZTAT — skos
 export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProps) {
   const { raw, event_date, event_time, logoSlots, qrUrl, qrSide, qrPlacement, photos, fx, titleScale, textScale } = withPlaceholders(data)
+  const subtitle = useOptionalText('subtitle', raw.subtitle)
   const { cssVars, sygnet, logoVariant } = resolveScheme('warsztat', scheme, accent)
   const { kx } = usePosterShape()
 
@@ -47,7 +48,7 @@ export function PosterWarsztat({ data, scheme, accent, lang = 'pl' }: PosterProp
             label="Tytuł"
             style={{ fontSize: 104 * titleScale, fontWeight: 800, lineHeight: leading(0.94, titleScale), letterSpacing: TITLE_TRACKING, color: 'var(--title)', fontKerning: 'none', whiteSpace: 'pre-line', ...fx('title') }}
           />
-          {toPlain(raw.subtitle ?? '') !== '' && (
+          {(subtitle.shown || subtitle.reserved) && (
             <PosterText
               path="subtitle"
               value={raw.subtitle}

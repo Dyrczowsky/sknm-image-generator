@@ -41,6 +41,7 @@ export const EMPTY_FORM: FormValues = {
   wideSubtitle: false,
   bannerShowEvent: false,
   bannerFbMargins: true,
+  series: null,
 }
 
 // Pola tekstowe wiersza bazy (stary draft / wąskie kolumny historii); kolumny, których wiersz nie

@@ -9,8 +9,8 @@ import type { EngineState } from './syncEngine'
 import type { ProjectBinding, Workspace } from './syncState'
 
 const snap = (title: string): EditorSnapshot => ({
-  v: 2, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
-  form: { ...EMPTY_FORM, graphics: [], photos: {}, title },
+  v: 3, poster_key: 'wyklad', color_scheme: null, lang: 'pl', export: DEFAULT_EXPORT_SETTINGS,
+  form: { ...EMPTY_FORM, series: null, graphics: [], photos: {}, title },
 })
 const BINDING: ProjectBinding = { id: 7, name: 'Wykład', ownerId: 'ola', revision: 3 }
 const rowOf = (snapshot: EditorSnapshot, patch: Partial<ProjectRow> = {}): ProjectRow => ({

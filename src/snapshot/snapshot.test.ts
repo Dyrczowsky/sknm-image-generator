@@ -10,7 +10,7 @@ import {
   toSnapshot,
 } from './snapshot'
 import type { EditorSnapshot, EditorState, SnapshotForm } from './snapshot'
-import { EMPTY_FORM } from '../editor/formState'
+import { EMPTY_FORM, textFieldsOf } from '../editor/formState'
 import { MARK, toggleMark } from '../richText'
 import { DEFAULT_EXPORT_SETTINGS } from '../posters/formats'
 import type { ExportSettings } from '../posters/formats'
@@ -72,6 +72,14 @@ const FULL_FORM: FormValues = {
   bannerTitle: 'Gala 25-lecia',
   bannerShowEvent: true,
   bannerFbMargins: false,
+  series: {
+    captionField: 'body',
+    evenHeight: false,
+    items: [
+      { id: 'a', photos: [{ src: FOTO2, x: 10, y: 20, zoom: 2 }], caption: 'Pierwszy', own: null },
+      { id: 'b', photos: [], caption: '', own: { posterKey: 'komunikat', colorScheme: 'czern', texts: textFieldsOf({ title: 'Plansza' }), visibility: { badge: false } } },
+    ],
+  },
 }
 
 const FULL_EXPORT: ExportSettings = { medium: 'banner', format: 'fbEvent', orientation: 'landscape', fileType: 'pdf' }
@@ -92,10 +100,10 @@ const EMPTY_STATE: EditorState = {
   form: EMPTY_FORM,
 }
 
-const EMPTY_SNAPSHOT_FORM: SnapshotForm = { ...EMPTY_FORM, graphics: [], photos: {} }
+const EMPTY_SNAPSHOT_FORM: SnapshotForm = { ...EMPTY_FORM, graphics: [], photos: {}, series: null }
 
 const DEFAULT_SNAPSHOT: EditorSnapshot = {
-  v: 2,
+  v: 3,
   poster_key: 'wyklad',
   color_scheme: null,
   lang: 'pl',
@@ -219,7 +227,7 @@ describe('fromSnapshot', () => {
 
   it('bez żadnych źródeł oddaje resztę formularza i pełną listę braków', () => {
     const state = fromSnapshot(toSnapshot(FULL_STATE, refOf), () => undefined)
-    expect(state.form).toEqual({ ...FULL_FORM, graphics: [], photos: { photo: [], guest: [] } })
+    expect(state.form).toEqual({ ...FULL_FORM, graphics: [], photos: { photo: [], guest: [] }, series: { ...FULL_FORM.series, items: FULL_FORM.series!.items.map((item) => ({ ...item, photos: [] })) } })
     expect([...state.missing].sort()).toEqual(['aaa1.png', 'aaa2.svg', 'bbb1.jpg', 'bbb2.jpg'])
     expect(state.exportSettings).toEqual(FULL_EXPORT)
     expect(state.posterKey).toBe('gosc')
@@ -228,9 +236,9 @@ describe('fromSnapshot', () => {
 
 describe('parseSnapshot: odmowy', () => {
   it('nowsza wersja → newer (nawet gdy reszta jest nieczytelna)', () => {
-    expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 3 }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
+    expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 4 }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
     expect(parseSnapshot({ v: 7 }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
-    expect(parseSnapshot({ v: 3, poster_key: 'nieznany' }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
+    expect(parseSnapshot({ v: 4, poster_key: 'nieznany' }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
   })
 
   it('nieznany layout → unknownLayout', () => {
@@ -549,7 +557,7 @@ describe('snapshotFromLegacyHistory', () => {
 
   it('sześć pól tekstowych, szablon i kolory z wpisu, reszta domyślna', () => {
     expect(snapshotFromLegacyHistory(entry, 'en')).toEqual({
-      v: 2,
+      v: 3,
       poster_key: 'warsztat',
       color_scheme: 'granat~zolty',
       lang: 'en',
@@ -604,7 +612,7 @@ describe('snapshotFromLegacyDraft', () => {
 
   it('dziewięć pól tekstowych, widoczność i kolory z wiersza, szablon z argumentu', () => {
     expect(snapshotFromLegacyDraft(row, 'gosc', 'en')).toEqual({
-      v: 2,
+      v: 3,
       poster_key: 'gosc',
       color_scheme: 'czern',
       lang: 'en',
@@ -647,13 +655,13 @@ describe('snapshotFromLegacyDraft', () => {
 })
 
 describe('wersje zapisu i formatowanie', () => {
-  it('v 1 jest przyjmowane i podnoszone do v 2', () => {
+  it('v 1 jest przyjmowane i podnoszone do v 3', () => {
     const result = parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 1 }, LAYOUTS)
-    expect(result.ok && result.snapshot.v).toBe(2)
+    expect(result.ok && result.snapshot.v).toBe(3)
   })
 
-  it('v 3 → newer, inna wersja → invalid', () => {
-    expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 3 }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
+  it('v 4 → newer, inna wersja → invalid', () => {
+    expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 4 }, LAYOUTS)).toEqual({ ok: false, reason: 'newer' })
     expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 0 }, LAYOUTS)).toEqual({ ok: false, reason: 'invalid' })
     expect(parseSnapshot({ ...DEFAULT_SNAPSHOT, v: 1.5 }, LAYOUTS)).toEqual({ ok: false, reason: 'invalid' })
   })

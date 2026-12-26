@@ -1,9 +1,10 @@
-export type EditorTab = 'template' | 'content' | 'look'
+export type EditorTab = 'template' | 'content' | 'look' | 'series'
 
 export const EDITOR_TABS: readonly { tab: EditorTab; label: string }[] = [
   { tab: 'template', label: 'Szablon' },
   { tab: 'content', label: 'Treść' },
   { tab: 'look', label: 'Wygląd' },
+  { tab: 'series', label: 'Seria' },
 ]
 
 export const EDITOR_TAB_STORAGE_KEY = 'sknm-editor-tab'
